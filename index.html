@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Plano anual de corrida 52 semanas com zonas dinâmicas, leitor de print Huawei Health, importação TCX/GPX/CSV e avaliação adaptativa." />
+  <meta name="apple-mobile-web-app-title" content="Corrida 52S" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 36h10l6-14 8 24 6-14h10' fill='none' stroke='%2334d399' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Corrida 52S — Plano Inteligente</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .week-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .week-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased pb-12">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Corrida 52S — Plano Adaptativo</h1>
+          <p class="text-xs text-slate-300 truncate">
+            LTHR <span id="header-lthr" class="font-semibold text-white">169</span> bpm •
+            FC Máx <span id="header-fcmax" class="font-semibold text-white">186</span> •
+            RAI <span id="header-rai" class="font-semibold text-emerald-300">33,9</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-xs text-slate-300">Progresso:</span>
+          <span id="progress-text" class="text-xs font-bold text-emerald-400">0 / 156 (0%)</span>
+          <div class="w-20 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="btn-open-profile" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shadow-sm">
+          <i data-lucide="user-cog" class="w-4 h-4"></i>
+          <span>Perfil &amp; Zonas</span>
+        </button>
+      </div>
+    </div>
+    <div class="md:hidden px-4 pb-2.5 flex items-center justify-between gap-3">
+      <span id="progress-text-mobile" class="text-xs font-semibold text-emerald-400">0 / 156 treinos (0%)</span>
+      <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-bar-mobile" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-4 sm:py-6 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Navigation -->
+      <section class="lg:col-span-5 xl:col-span-4 space-y-4">
+        <!-- Cycle & Week Selector -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Ciclo &amp; Semana</h2>
+            <span id="cycle-subtitle" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Base Aeróbica</span>
+          </div>
+
+          <div id="cycle-tabs" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-cycle="Ciclo 1" class="cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left">
+              <div>Ciclo 1</div><div class="text-[11px] font-normal opacity-80">Sem 1–13 • Base</div>
+            </button>
+            <button type="button" data-cycle="Ciclo 2" class="cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left">
+              <div>Ciclo 2</div><div class="text-[11px] font-normal opacity-80">Sem 14–26 • 10k</div>
+            </button>
+            <button type="button" data-cycle="Ciclo 3" class="cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left">
+              <div>Ciclo 3</div><div class="text-[11px] font-normal opacity-80">Sem 27–39 • VO2</div>
+            </button>
+            <button type="button" data-cycle="Ciclo 4" class="cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left">
+              <div>Ciclo 4</div><div class="text-[11px] font-normal opacity-80">Sem 40–52 • Pico</div>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <button id="btn-prev-week" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Ant.</span>
+            </button>
+            <div class="text-center">
+              <span id="selected-week-label" class="text-sm font-bold text-slate-900">Semana 1</span>
+              <span id="week-badge" class="ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Carga</span>
+            </div>
+            <button id="btn-next-week" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40">
+              <span>Próx.</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="weeks-grid" class="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-5 gap-1.5 pt-1"></div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Regenerativa (3:1)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Teste Oficial</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Concluída</span>
+          </div>
+        </div>
+
+        <!-- 3 Workouts List -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Treinos da Semana</h2>
+            <span id="week-summary-pill" class="text-xs font-semibold text-slate-600">TSI: —</span>
+          </div>
+          <div id="workout-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Workout Detail & Logger -->
+      <section class="lg:col-span-7 xl:col-span-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Card Header -->
+          <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="det-breadcrumb" class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Ciclo 1 • Semana 1 • Treino 1</span>
+                  <span id="det-status-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200">Pendente</span>
+                </div>
+                <h2 id="det-tipo" class="text-xl sm:text-2xl font-extrabold tracking-tight">Base Z2 (FatMáx)</h2>
+                <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                  <span>Intervalo ideal: <strong id="det-intervalo" class="text-white font-semibold">24-48h após CrossFit</strong></span>
+                </p>
+              </div>
+              <button id="btn-toggle-done" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition shadow-sm shrink-0">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span id="btn-toggle-done-text">Marcar como Concluído</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Distância / Duração</div>
+                <div id="det-distancia" class="mt-1 text-base font-extrabold text-slate-900">6 km (~42 min)</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TSI Estimado</div>
+                <div id="det-tsi" class="mt-1 text-base font-extrabold text-slate-900">50</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Intensidade (IS)</div>
+                <div id="det-is" class="mt-1 text-base font-extrabold text-slate-900">84%</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">PSE (1–10)</div>
+                <div id="det-pse" class="mt-1 text-base font-extrabold text-slate-900">3 - 4</div>
+              </div>
+            </div>
+
+            <!-- Dynamic Targets -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-4 flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="heart" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wide text-rose-700">FC Alvo (Recalculada)</div>
+                  <div id="det-fc" class="mt-0.5 text-base font-extrabold text-slate-900">—</div>
+                  <div id="det-fc-note" class="text-[11px] text-rose-800/80 mt-0.5"></div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-4 flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="gauge" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wide text-sky-700">Pace Referência (/km)</div>
+                  <div id="det-pace" class="mt-0.5 text-base font-extrabold text-slate-900">—</div>
+                  <div id="det-pace-note" class="text-[11px] text-sky-800/80 mt-0.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Z2 Priority Banner -->
+            <div id="det-z2-warning" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-950 flex items-start gap-2.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+              <span><strong>Regra Z2 (FC manda mais que o pace):</strong> pelos seus treinos recentes, correr a 6:55–7:05/km levou sua FC para 160–163 bpm. Em dias de Z2, desacelere (ou alterne trote leve + caminhada) até manter os batimentos na faixa alvo.</span>
+            </div>
+
+            <!-- Prescription & Objective -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+                <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+                <span>Prescrição da Sessão</span>
+              </div>
+              <p id="det-prescricao" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+                <span>Objetivo Fisiológico</span>
+              </div>
+              <p id="det-objetivo" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-2.5 text-xs text-slate-700 flex items-start gap-2">
+              <i data-lucide="mountain" class="w-4 h-4 text-slate-500 shrink-0 mt-0.5"></i>
+              <span id="det-terreno-dica"></span>
+            </div>
+
+            <!-- NEW: Huawei Health Screenshot Reader (OCR) -->
+            <div class="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                    <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Ler Print do Huawei Health (Automático)</span>
+                  </h3>
+                  <p class="text-[11px] text-emerald-800/80 mt-0.5">Envie a tela <strong>"Detalhes"</strong> da corrida (igual aos prints que você mandou). O app lê os números direto no celular via OCR.</p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer shadow-sm transition">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  <span>Enviar Print</span>
+                  <input id="huawei-screenshot-input" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+              <div id="ocr-status" class="hidden rounded-lg bg-white border border-emerald-200 px-3 py-2 text-xs text-slate-700 flex items-center gap-2"></div>
+              <div id="ocr-preview-wrap" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-3 items-start pt-1">
+                <img id="ocr-thumb" alt="Prévia do print" class="sm:col-span-4 rounded-lg border border-slate-200 max-h-48 object-contain bg-white mx-auto" />
+                <div class="sm:col-span-8 space-y-2">
+                  <div class="text-xs font-bold text-slate-800">Dados detectados (confira antes de aplicar):</div>
+                  <div id="ocr-fields-preview" class="grid grid-cols-2 gap-1.5 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200"></div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btn-apply-ocr" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Aplicar ao Treino</button>
+                    <button id="btn-toggle-ocr-text" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">Ver texto bruto</button>
+                  </div>
+                  <textarea id="ocr-raw-text" class="hidden w-full h-24 text-[10px] font-mono p-2 rounded border border-slate-300 bg-slate-50" readonly></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Log Inputs (Mirrors Huawei Health Detalhes) -->
+            <div class="pt-3 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Registro do Treino (salvo automaticamente)</h3>
+                <span id="save-indicator" class="text-xs text-emerald-600 font-semibold opacity-0 transition-opacity">✓ Salvo</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label for="input-date-real" class="block text-[11px] font-medium text-slate-600 mb-1">Data</label><input id="input-date-real" type="date" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-distance-real" class="block text-[11px] font-medium text-slate-600 mb-1">Distância (km)</label><input id="input-distance-real" type="number" min="0" step="0.01" placeholder="Ex.: 5.00" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-duration-real" class="block text-[11px] font-medium text-slate-600 mb-1">Tempo total (min)</label><input id="input-duration-real" type="number" min="0" step="0.1" placeholder="Ex.: 29.1" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-pace-real" class="block text-[11px] font-medium text-slate-600 mb-1">Pace médio (/km)</label><input id="input-pace-real" type="text" placeholder="Ex.: 5:49" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-fc-real" class="block text-[11px] font-medium text-slate-600 mb-1">FC média (bpm)</label><input id="input-fc-real" type="number" min="40" max="230" placeholder="Ex.: 160" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-fcmax-real" class="block text-[11px] font-medium text-slate-600 mb-1">FC máxima (bpm)</label><input id="input-fcmax-real" type="number" min="40" max="240" placeholder="Ex.: 177" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-cadence-real" class="block text-[11px] font-medium text-slate-600 mb-1">Cadência (spm)</label><input id="input-cadence-real" type="number" min="0" max="250" placeholder="Ex.: 168" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-stride-real" class="block text-[11px] font-medium text-slate-600 mb-1">Passo médio (cm)</label><input id="input-stride-real" type="number" min="0" max="250" placeholder="Ex.: 85" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-elevation-real" class="block text-[11px] font-medium text-slate-600 mb-1">Elevação (m)</label><input id="input-elevation-real" type="number" min="0" step="0.1" placeholder="Ex.: 12.2" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-rai-real" class="block text-[11px] font-medium text-slate-600 mb-1">RAI único (Huawei)</label><input id="input-rai-real" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 33.9" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-load-real" class="block text-[11px] font-medium text-slate-600 mb-1">Carga treino (Huawei)</label><input id="input-load-real" type="number" min="0" max="999" placeholder="Ex.: 165" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-power-real" class="block text-[11px] font-medium text-slate-600 mb-1">Potência média (W)</label><input id="input-power-real" type="number" min="0" max="999" placeholder="Ex.: 197" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-rpe-real" class="block text-[11px] font-medium text-slate-600 mb-1">PSE (1–10)</label><input id="input-rpe-real" type="number" min="1" max="10" step="1" placeholder="Ex.: 6" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+                <div><label for="input-crossfit-real" class="block text-[11px] font-medium text-slate-600 mb-1">CrossFit (48h)</label><select id="input-crossfit-real" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm"><option value="">—</option><option value="0">Não</option><option value="1">Leve</option><option value="2">Moderado</option><option value="3">Pesado</option></select></div>
+                <div><label for="input-pain-real" class="block text-[11px] font-medium text-slate-600 mb-1">Dor?</label><select id="input-pain-real" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm"><option value="">—</option><option value="0">Não</option><option value="1">Leve</option><option value="2">Moderada</option><option value="3">Forte</option></select></div>
+                <div class="col-span-2 sm:col-span-3"><label for="input-notas" class="block text-[11px] font-medium text-slate-600 mb-1">Notas (calor, perna pesada, terreno)</label><input id="input-notas" type="text" placeholder="Ex.: 900m com subida forte; calor" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              </div>
+            </div>
+
+            <!-- Workout Evaluator -->
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                    <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                    <span>Avaliador &amp; Evolução Comparativa</span>
+                  </h3>
+                  <p id="eval-meta" class="text-[11px] text-slate-500 mt-0.5">Analisa FC, pace, RAI, eficiência e dor cruzando com seu histórico.</p>
+                </div>
+                <button id="btn-run-evaluator" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Avaliar &amp; Salvar</span>
+                </button>
+              </div>
+              <div id="eval-output" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-800 space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Analytics, Import & Backup -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Painel de Evolução</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Acompanhamento Real &amp; Arquivos</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-backup" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Exportar Backup</button>
+          <label class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Restaurar Backup<input id="backup-file" type="file" accept=".json,application/json" class="hidden"/></label>
+          <button id="btn-clear-logs" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Limpar Registros</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">Treinos registrados</div><div id="kpi-logged" class="text-xl font-bold">0</div></div>
+        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">Distância total</div><div id="kpi-km" class="text-xl font-bold">0 km</div></div>
+        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">Pace médio geral</div><div id="kpi-pace" class="text-xl font-bold">—</div></div>
+        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">RAI médio</div><div id="kpi-rai" class="text-xl font-bold">—</div></div>
+      </div>
+
+      <div id="adaptive-advice" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs sm:text-sm text-slate-800"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <h3 class="font-bold text-sm text-slate-900">Importar arquivo (TCX / GPX / KML / CSV)</h3>
+          <p class="text-[11px] text-slate-600">Se o GPX/KML do Huawei Health vier sem FC, o app avisará aqui antes de salvar.</p>
+          <input id="activity-file" type="file" accept=".tcx,.gpx,.kml,.csv,application/xml,text/xml,text/csv" class="block w-full text-xs"/>
+          <button id="btn-import-activity" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Ler arquivo</button>
+          <p id="import-status" class="text-xs text-slate-600"></p>
+          <div id="import-preview" class="hidden rounded-lg bg-slate-50 border p-2.5 text-xs"></div>
+          <button id="btn-apply-import" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Associar ao treino</button>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900">Histórico de Feedbacks</h3>
+            <span id="eval-history-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+          </div>
+          <div id="evolution-feedback-list" class="space-y-2 max-h-48 overflow-y-auto week-scroll"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Athlete Profile & Dynamic Zones -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Meu Perfil &amp; Zonas Dinâmicas</h2>
+          <p class="text-xs text-slate-500">Alterar estes valores recalcula FC e paces em TODOS os 156 treinos imediatamente.</p>
+        </div>
+        <button id="btn-close-profile" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div><label for="prof-lthr" class="block text-[11px] font-semibold text-slate-600 mb-1">LTHR (bpm)</label><input id="prof-lthr" type="number" min="120" max="210" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-fcmax" class="block text-[11px] font-semibold text-slate-600 mb-1">FC Máx (bpm)</label><input id="prof-fcmax" type="number" min="140" max="225" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-rai" class="block text-[11px] font-semibold text-slate-600 mb-1">RAI Atual</label><input id="prof-rai" type="number" step="0.1" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-5k" class="block text-[11px] font-semibold text-slate-600 mb-1">5 km PB (mm:ss)</label><input id="prof-5k" type="text" placeholder="28:00" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-2400" class="block text-[11px] font-semibold text-slate-600 mb-1">2400m PB (mm:ss)</label><input id="prof-2400" type="text" placeholder="11:12" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-12m" class="block text-[11px] font-semibold text-slate-600 mb-1">12 min (m)</label><input id="prof-12m" type="number" placeholder="2550" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-age" class="block text-[11px] font-semibold text-slate-600 mb-1">Idade</label><input id="prof-age" type="number" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+          <div><label for="prof-weight" class="block text-[11px] font-semibold text-slate-600 mb-1">Peso (kg)</label><input id="prof-weight" type="number" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-600">Pace de limiar estimado pelos seus testes: <strong id="prof-tpace-display" class="text-slate-900">—</strong></p>
+          <button id="btn-save-profile" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Salvar &amp; Recalcular Plano</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                <th class="py-2 pr-2">Zona</th>
+                <th class="py-2 px-2">% LTHR</th>
+                <th class="py-2 px-2">FC Alvo</th>
+                <th class="py-2 px-2">Pace Estimado</th>
+                <th class="py-2 pl-2">Foco</th>
+              </tr>
+            </thead>
+            <tbody id="zones-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORKOUTS = [{"ciclo": "Ciclo 1", "semana": "Semana 1", "semana_num": 1, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-151 bpm (81-89%)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km caminhada + trote Z1 leve. Principal: 4,5 km contínuos em Z2 (3 voltas de 900m ida/volta + 900m). Desaquec.: 500m caminhada e mobilidade articular.", "objetivo": "Melhora a oxidação de gorduras (FatMáx) e economiza glicogênio muscular. Baixo estresse articular para sair da estagnação sem competir com o CrossFit."}, {"ciclo": "Ciclo 1", "semana": "Semana 1", "semana_num": 1, "treino": "Treino 2", "treino_num": 2, "tipo": "Fartlek Leve + Técnica", "intervalo": "48h após T1 ou WOD perna", "distancia": "5 km (~33 min)", "tsi": 58, "is": "95%", "fc": "137-160 bpm (81-94%)", "pace": "6:45 (base) / 5:20 (tiros)", "pse": "5 - 6", "prescricao": "Aquec.: 1,5 km Z2. Principal: 6x (1 min forte Z4/Z5a + 2 min leve Z1/Z2). Desaquec.: 1 km Z1 solto.", "objetivo": "Mantém recrutamento neuromuscular e velocidade sem gerar fadiga ácida excessiva; melhora eficiência mecânica no trecho de 900m."}, {"ciclo": "Ciclo 1", "semana": "Semana 1", "semana_num": 1, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "7 km (~49 min)", "tsi": 60, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:45 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 500m Z1. Principal: 6 km Z2 constante (na subida do retorno reduzir o ritmo para manter FC <= 151 bpm). Desaquec.: 500m caminhada.", "objetivo": "Aumenta densidade mitocondrial e capilarização periférica, construindo a base que falta para sustentar ritmos fortes nos 5 km e 10 km."}, {"ciclo": "Ciclo 1", "semana": "Semana 2", "semana_num": 2, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "6,5 km (~45 min)", "tsi": 54, "is": "84%", "fc": "137-151 bpm (81-89%)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 5 km Z2 constante no circuito de 900m. Desaquec.: 500m caminhada.", "objetivo": "Desenvolvimento da base oxidativa primária e economia de corrida em baixa intensidade."}, {"ciclo": "Ciclo 1", "semana": "Semana 2", "semana_num": 2, "treino": "Treino 2", "treino_num": 2, "tipo": "Fartlek Progressivo", "intervalo": "48h após T1 ou WOD perna", "distancia": "5,5 km (~36 min)", "tsi": 63, "is": "96%", "fc": "137-165 bpm (81-98%)", "pace": "6:45 (base) / 5:10-5:25", "pse": "6.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 8x (1 min forte Z4/Z5a + 1 min 30s trote Z1/Z2). Desaquec.: 1 km Z1.", "objetivo": "Estímulo de capacidade tampão e ritmo sustentado; transição controlada entre vias aeróbias e anaeróbias."}, {"ciclo": "Ciclo 1", "semana": "Semana 2", "semana_num": 2, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:45 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 500m Z1. Principal: 7 km em Z2 rigorosa (segurar na descida, diminuir o ritmo na subida). Desaquec.: 500m Z1.", "objetivo": "Expansão do volume cardíaco de ejeção sistólica e resistência muscular periférica localizada."}, {"ciclo": "Ciclo 1", "semana": "Semana 3", "semana_num": 3, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7 km (~49 min)", "tsi": 58, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 5,5 km Z2 contínuo. Desaquec.: 500m caminhada.", "objetivo": "Consolidação de volume sem acidose muscular; excelente recuperação pós-CrossFit."}, {"ciclo": "Ciclo 1", "semana": "Semana 3", "semana_num": 3, "treino": "Treino 2", "treino_num": 2, "tipo": "Sub-Limiar Fracionado", "intervalo": "48h após T1 ou WOD perna", "distancia": "6 km (~38 min)", "tsi": 72, "is": "98%", "fc": "152-165 bpm (90-98%)", "pace": "6:05 - 6:25 (Z3/Z4)", "pse": "7.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 3x 6 min em Z3/Z4 com 2 min trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "Adaptação inicial à depuração de lactato e tolerância ao ritmo moderado-forte sem deformação biomecânica."}, {"ciclo": "Ciclo 1", "semana": "Semana 3", "semana_num": 3, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 (Pico Bloco 1)", "intervalo": "48h após T2", "distancia": "9 km (~63 min)", "tsi": 78, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:45 - 7:15", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 8 km contínuos em Z2 (5 voltas no circuito). Desaquec.: 500m Z1.", "objetivo": "Pico de volume do Bloco 1; aumento substancial dos depósitos mitocondriais e resistência tecidual."}, {"ciclo": "Ciclo 1", "semana": "Semana 4", "semana_num": 4, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Ativo Z1-Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 38, "is": "78%", "fc": "125-145 bpm (74-86%)", "pace": "7:15 - 7:45", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km soltos em Z1/Z2 baixa. Desaquec.: 500m caminhada e alongamento.", "objetivo": "Semana regenerativa 3:1: remoção de resíduos metabólicos, alívio fascial e restauração do SNC."}, {"ciclo": "Ciclo 1", "semana": "Semana 4", "semana_num": 4, "treino": "Treino 2", "treino_num": 2, "tipo": "Rodagem Z2 + Acelerações", "intervalo": "48h após T1", "distancia": "4,5 km (~30 min)", "tsi": 40, "is": "82%", "fc": "130-150 bpm (77-89%)", "pace": "6:45 - 7:15 (retas 4:40)", "pse": "3.0", "prescricao": "Aquec.: 1 km Z1. Principal: 3 km Z2 + 4x 100m acelerações progressivas leves c/ 1 min caminhada. Desaquec.: 500m Z1.", "objetivo": "Ativação neuromuscular sem desgaste glicolítico; preservação do padrão motor e cadência elástica."}, {"ciclo": "Ciclo 1", "semana": "Semana 4", "semana_num": 4, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Regenerativo Z2", "intervalo": "48h após T2", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:50 - 7:20", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 5 km Z2 controlada (FC < 148 bpm). Desaquec.: 500m Z1.", "objetivo": "Fechamento da descarga; regeneração celular completa para absorver a carga do Bloco 2."}, {"ciclo": "Ciclo 1", "semana": "Semana 5", "semana_num": 5, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7 km (~49 min)", "tsi": 59, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 5,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Retomada da progressão de volume com ênfase na eficiência lipídica."}, {"ciclo": "Ciclo 1", "semana": "Semana 5", "semana_num": 5, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Z5a (Tiros 450m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "6 km (~37 min)", "tsi": 74, "is": "101%", "fc": "169-173 bpm (100-102%)", "pace": "5:15 - 5:35 (estímulos)", "pse": "8.0", "prescricao": "Aquec.: 1,5 km Z2 + 3 retas. Principal: 4x 450m (meio trecho) em Z5a c/ 450m trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "Elevação do VO2máx e quebra do platô de velocidade; estímulo direto para a meta dos 2400m e 5 km."}, {"ciclo": "Ciclo 1", "semana": "Semana 5", "semana_num": 5, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "9,5 km (~66 min)", "tsi": 82, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:45 - 7:15", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 8,5 km Z2 contínuo (gestão cuidadosa da subida no percurso). Desaquec.: 500m Z1.", "objetivo": "Fortalecimento tendíneo e eficiência cardiovascular em estado estacionário de oxigênio."}, {"ciclo": "Ciclo 1", "semana": "Semana 6", "semana_num": 6, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6 km Z2 constante no circuito. Desaquec.: 500m caminhada.", "objetivo": "Estabilidade biomecânica em fadiga leve; suporte aeróbico para treinos de CrossFit."}, {"ciclo": "Ciclo 1", "semana": "Semana 6", "semana_num": 6, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Run Z3-Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "6,5 km (~41 min)", "tsi": 76, "is": "97%", "fc": "155-165 bpm (92-98%)", "pace": "6:10 - 6:25 (bloco tempo)", "pse": "7.0", "prescricao": "Aquec.: 2 km Z2. Principal: 2,5 km contínuos em Z3/Z4 ritmo sustentado. Desaquec.: 2 km Z1 solto.", "objetivo": "Aumento do limiar de lactato (lactate threshold); acostumar o corpo a reciclar lactato em velocidade."}, {"ciclo": "Ciclo 1", "semana": "Semana 6", "semana_num": 6, "treino": "Treino 3", "treino_num": 3, "tipo": "Marco dos 10 km Aeróbico Z2", "intervalo": "48h após T2", "distancia": "10 km (~70 min)", "tsi": 88, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:45 - 7:15", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 contínuos (10 voltas parciais de 900m). Desaquec.: 500m Z1.", "objetivo": "MARCO HISTÓRICO: 10 km completados em base aeróbica estrita! Prepara a barreira psicológica e física para sub-1h."}, {"ciclo": "Ciclo 1", "semana": "Semana 7", "semana_num": 7, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Economia de corrida (menor custo de O2 por km percorrido em velocidade de cruzeiro)."}, {"ciclo": "Ciclo 1", "semana": "Semana 7", "semana_num": 7, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Z5a/Z5b (5x450m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7 km (~43 min)", "tsi": 84, "is": "104%", "fc": "170-176 bpm (101-104%)", "pace": "4:55 - 5:15 (estímulos)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2 + mobilidade. Principal: 5x 450m em Z5a/Z5b c/ 450m trote Z1 de intervalo. Desaquec.: 1,5 km Z1.", "objetivo": "Recrutamento de fibras musculares do tipo IIa e aumento da potência anaeróbica lática."}, {"ciclo": "Ciclo 1", "semana": "Semana 7", "semana_num": 7, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 (Pico Bloco 2)", "intervalo": "48h após T2", "distancia": "10,5 km (~73 min)", "tsi": 92, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 9,5 km Z2 constante no percurso de 900m. Desaquec.: 500m Z1.", "objetivo": "Pico de volume do Bloco 2; adaptação profunda do leito capilar e densidade mitocondrial."}, {"ciclo": "Ciclo 1", "semana": "Semana 8", "semana_num": 8, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Ativo Z1-Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 39, "is": "79%", "fc": "125-145 bpm (74-86%)", "pace": "7:05 - 7:35", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Semana regenerativa 3:1: assimilação do pico anterior, alívio fascial e prevenção de sobretreinamento."}, {"ciclo": "Ciclo 1", "semana": "Semana 8", "semana_num": 8, "treino": "Treino 2", "treino_num": 2, "tipo": "Rodagem Z2 + Strides", "intervalo": "48h após T1", "distancia": "5 km (~34 min)", "tsi": 44, "is": "84%", "fc": "130-150 bpm (77-89%)", "pace": "6:35 - 7:05", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 3,5 km Z2 + 4x 20s passadas soltas com foco em postura e amplitude. Desaquec.: 500m Z1.", "objetivo": "Coordenação intermuscular e elasticidade sem acúmulo de fadigantes residuais."}, {"ciclo": "Ciclo 1", "semana": "Semana 8", "semana_num": 8, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Regenerativo Z2", "intervalo": "48h após T2", "distancia": "7 km (~49 min)", "tsi": 58, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:35 - 7:05", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 6 km Z2 controlada. Desaquec.: 500m Z1.", "objetivo": "Estabilização hormonal e reposição completa dos estoques de glicogênio muscular."}, {"ciclo": "Ciclo 1", "semana": "Semana 9", "semana_num": 9, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Retomada forte da sobrecarga; consistência e estabilização de frequência cardíaca."}, {"ciclo": "Ciclo 1", "semana": "Semana 9", "semana_num": 9, "treino": "Treino 2", "treino_num": 2, "tipo": "Séries Limiar 2x1800m Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "7 km (~43 min)", "tsi": 85, "is": "100%", "fc": "159-168 bpm (94-99%)", "pace": "5:55 - 6:15 (blocos)", "pse": "7 - 8", "prescricao": "Aquec.: 1,5 km Z2. Principal: 2x 1.800m (1 ida+volta completa no trecho de 900m) em Z4 c/ 3 min trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Capacidade de sustentação no limiar anaeróbio; adaptação específica para manter pace de 6:00/km no 10k."}, {"ciclo": "Ciclo 1", "semana": "Semana 9", "semana_num": 9, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "11 km (~77 min)", "tsi": 96, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 10 km Z2 constante (gestão do aclive na volta). Desaquec.: 500m Z1.", "objetivo": "Estímulo de biogênese mitocondrial de longa duração; aumento da resistência psíquica ao tempo de corrida."}, {"ciclo": "Ciclo 1", "semana": "Semana 10", "semana_num": 10, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 69, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Manutenção da base aeróbica fundamental enquanto se adiciona velocidade específica no T2."}, {"ciclo": "Ciclo 1", "semana": "Semana 10", "semana_num": 10, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Z5b (6x450m VO2)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7 km (~42 min)", "tsi": 88, "is": "105%", "fc": "174-179 bpm (103-106%)", "pace": "4:45 - 5:05 (estímulos)", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2 + educativos. Principal: 6x 450m em Z5b (ritmo forte de 2400m) c/ 450m trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Potência aeróbica máxima (VO2máx) e mecânica de passada curta e frequente para a prova de 2.400m."}, {"ciclo": "Ciclo 1", "semana": "Semana 10", "semana_num": 10, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "11,5 km (~80 min)", "tsi": 100, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 10,5 km Z2 constante. Desaquec.: 500m Z1.", "objetivo": "Atingimento da marca de 100 TSI em treino longo; excelente eficiência na mecânica em fadiga."}, {"ciclo": "Ciclo 1", "semana": "Semana 11", "semana_num": 11, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8,5 km (~59 min)", "tsi": 73, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 7 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Treino de base de alta qualidade; suporte cardiopulmonar para as cargas máximas do Ciclo 1."}, {"ciclo": "Ciclo 1", "semana": "Semana 11", "semana_num": 11, "treino": "Treino 2", "treino_num": 2, "tipo": "Séries Limiar 3x1800m Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "7,5 km (~45 min)", "tsi": 92, "is": "101%", "fc": "159-168 bpm (94-99%)", "pace": "5:55 - 6:15 (blocos)", "pse": "8.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 3x 1.800m em Z4 c/ 2 min 30s trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "PICO DO CICLO 1: 5.400m acumulados em ritmo de limiar de lactato; máxima depuração metabólica."}, {"ciclo": "Ciclo 1", "semana": "Semana 11", "semana_num": 11, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 (Pico Ciclo 1)", "intervalo": "48h após T2", "distancia": "12 km (~84 min)", "tsi": 105, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:35 - 7:05", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 11 km Z2 constante (6 voltas e meia ida/volta). Desaquec.: 500m Z1.", "objetivo": "PICO DE VOLUME DO CICLO 1: consolidação da resistência aeróbica antes do polimento e dos testes."}, {"ciclo": "Ciclo 1", "semana": "Semana 12", "semana_num": 12, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Ativo Z1-Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 39, "is": "79%", "fc": "125-145 bpm (74-86%)", "pace": "7:05 - 7:35", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Início do polimento pré-testes: dissipação da fadiga acumulada e supercompensação de enzimas mitocondriais."}, {"ciclo": "Ciclo 1", "semana": "Semana 12", "semana_num": 12, "treino": "Treino 2", "treino_num": 2, "tipo": "Rodagem Z2 + Ritmo 2400m", "intervalo": "48h após T1", "distancia": "4,5 km (~29 min)", "tsi": 45, "is": "88%", "fc": "135-160 bpm (80-95%)", "pace": "6:35 - 7:05", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 2,5 km Z2 + 3x 200m no ritmo alvo dos 2400m c/ 1 min 30s caminhada. Desaquec.: 500m Z1.", "objetivo": "Despertar do sistema neuromuscular e ajuste fino do pace de prova sem esgotamento de glicogênio."}, {"ciclo": "Ciclo 1", "semana": "Semana 12", "semana_num": 12, "treino": "Treino 3", "treino_num": 3, "tipo": "Soltura Pré-Competitiva Z2", "intervalo": "48h após T2", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:35 - 7:05", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 5 km Z2 muito relaxado e cadenciado. Desaquec.: 500m Z1.", "objetivo": "Estágio final de relaxamento e prontidão fisiológica; garantir pernas descansadas para os testes da Sem 13."}, {"ciclo": "Ciclo 1", "semana": "Semana 13", "semana_num": 13, "treino": "Treino 1", "treino_num": 1, "tipo": "Rodagem de Ativação Z2", "intervalo": "48h após último treino", "distancia": "5 km (~35 min)", "tsi": 42, "is": "83%", "fc": "137-148 bpm (81-88%)", "pace": "6:35 - 7:05", "pse": "3.0", "prescricao": "Aquec.: 1 km Z1. Principal: 3,5 km Z2 fácil + 3 retas de 60m soltas. Desaquec.: 500m caminhada.", "objetivo": "Ativação do tônus muscular e oxigenação sem gerar fadiga para o teste do dia seguinte."}, {"ciclo": "Ciclo 1", "semana": "Semana 13", "semana_num": 13, "treino": "Treino 2", "treino_num": 2, "tipo": "TESTE OFICIAL 2.400M", "intervalo": "48h após T1 (dia sem CF)", "distancia": "4,9 km (~25 min)", "tsi": 75, "is": "112%", "fc": "170-182 bpm (> 100%)", "pace": "Ritmo Máx (< 4:30-4:40)", "pse": "9.5 - 10", "prescricao": "Aquec.: 1,5 km Z2 + mobilidade + 3 acelerações. Principal: 2.400m CONTÍNUOS NO MÁXIMO SUSTENTÁVEL (2 voltas de 900m + 600m). Desaquec.: 1 km Z1 caminhada.", "objetivo": "TESTE DE DESEMPENHO: Avaliação da potência aeróbica máxima e evolução da marca inicial (11:10-11:30)."}, {"ciclo": "Ciclo 1", "semana": "Semana 13", "semana_num": 13, "treino": "Treino 3", "treino_num": 3, "tipo": "TESTE OFICIAL 5 KM", "intervalo": "72h após T2 (descanso prévio)", "distancia": "7 km (~37 min)", "tsi": 88, "is": "108%", "fc": "168-176 bpm (99-104%)", "pace": "Pace Prova (< 5:20-5:30)", "pse": "9 - 10", "prescricao": "Aquec.: 1 km Z2 + 2 retas. Principal: 5.000m CRONOMETRADOS em ritmo forte constante. Desaquec.: 1 km caminhada/trote Z1.", "objetivo": "TESTE DE DESEMPENHO: Verificação do novo limiar de lactato e pace dos 5 km (atual 28-29 min); recalibrar LTHR."}, {"ciclo": "Ciclo 2", "semana": "Semana 14", "semana_num": 14, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7 km (~49 min)", "tsi": 60, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 5,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Retomada dos treinos de base após os testes; adaptação com novas referências de ritmo."}, {"ciclo": "Ciclo 2", "semana": "Semana 14", "semana_num": 14, "treino": "Treino 2", "treino_num": 2, "tipo": "Cruise Intervals 3x1800m Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "7 km (~42 min)", "tsi": 86, "is": "100%", "fc": "159-168 bpm (94-99%)", "pace": "5:48 - 6:05 (blocos)", "pse": "7 - 8", "prescricao": "Aquec.: 1,5 km Z2. Principal: 3x 1.800m (1 ida+volta trecho 900m) em Z4 c/ 2 min trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "Introdução aos Cruise Intervals com pace mais agressivo; trabalho direto no limiar para 10 km < 1h."}, {"ciclo": "Ciclo 2", "semana": "Semana 14", "semana_num": 14, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "10 km (~70 min)", "tsi": 88, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 contínuos no percurso. Desaquec.: 500m Z1.", "objetivo": "Resistência muscular fundamental para suportar o aumento progressivo de intensidade do Ciclo 2."}, {"ciclo": "Ciclo 2", "semana": "Semana 15", "semana_num": 15, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Estabilidade metabólica e suporte oxidativo para semanas de maior exigência glicolítica."}, {"ciclo": "Ciclo 2", "semana": "Semana 15", "semana_num": 15, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Contínuo 4 km Z3/Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "7,5 km (~45 min)", "tsi": 90, "is": "99%", "fc": "156-166 bpm (92-98%)", "pace": "5:48 - 6:05 (blocos)", "pse": "7 - 8", "prescricao": "Aquec.: 2 km Z2. Principal: 4 km contínuos em Z3/Z4 sustentado. Desaquec.: 1,5 km Z1.", "objetivo": "Aumenta o tempo limite de sustentação no limiar de lactato sem interrupção de repouso."}, {"ciclo": "Ciclo 2", "semana": "Semana 15", "semana_num": 15, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z3", "intervalo": "48h após T2", "distancia": "11 km (~75 min)", "tsi": 98, "is": "89%", "fc": "137-160 bpm (81-95%)", "pace": "6:25-6:55 (base) / 5:48-6:05 (final)", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 8 km Z2 + 2,5 km finais em Z3 (ritmo moderado-forte). Desaquec.: 500m Z1.", "objetivo": "Ensina o corpo a recrutar unidades motoras adicionais sob estado de glicogênio depletado no final do treino."}, {"ciclo": "Ciclo 2", "semana": "Semana 16", "semana_num": 16, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Economia fisiológica e alívio do estresse musculoesquelético provocado pelos WODs de CrossFit."}, {"ciclo": "Ciclo 2", "semana": "Semana 16", "semana_num": 16, "treino": "Treino 2", "treino_num": 2, "tipo": "Cruise Intervals 4x1800m Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "8 km (~48 min)", "tsi": 98, "is": "102%", "fc": "159-168 bpm (94-99%)", "pace": "5:48 - 6:05 (blocos)", "pse": "8.0", "prescricao": "Aquec.: 1 km Z2. Principal: 4x 1.800m (4 voltas completas) em Z4 c/ 2 min trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Grande volume específico de limiar (7,2 km em Z4); pilar para quebrar os 60 minutos nos 10 km."}, {"ciclo": "Ciclo 2", "semana": "Semana 16", "semana_num": 16, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 (Pico Bloco 1)", "intervalo": "48h após T2", "distancia": "12 km (~84 min)", "tsi": 105, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 11 km Z2 constante (segurar o ritmo no aclive de volta). Desaquec.: 500m Z1.", "objetivo": "Pico de sobrecarga do Bloco 1 do Ciclo 2; consolidação da barreira de 12 km."}, {"ciclo": "Ciclo 2", "semana": "Semana 17", "semana_num": 17, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Ativo Z1-Z2", "intervalo": "24-48h após CrossFit", "distancia": "5,5 km (~40 min)", "tsi": 44, "is": "80%", "fc": "125-145 bpm (74-86%)", "pace": "6:55 - 7:25", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4,5 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Semana regenerativa 3:1: descarga articular profunda e síntese de colágeno nos tendões patelar e calcâneo."}, {"ciclo": "Ciclo 2", "semana": "Semana 17", "semana_num": 17, "treino": "Treino 2", "treino_num": 2, "tipo": "Rodagem Z2 + Strides", "intervalo": "48h após T1", "distancia": "5 km (~34 min)", "tsi": 45, "is": "84%", "fc": "130-150 bpm (77-89%)", "pace": "6:25 - 6:55", "pse": "3.0", "prescricao": "Aquec.: 1 km Z1. Principal: 3,5 km Z2 + 4x passadas elásticas de 80m. Desaquec.: 500m Z1.", "objetivo": "Manutenção da reatividade do tornozelo sem fadiga contrátil."}, {"ciclo": "Ciclo 2", "semana": "Semana 17", "semana_num": 17, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Regenerativo Z2", "intervalo": "48h após T2", "distancia": "7,5 km (~53 min)", "tsi": 64, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:25 - 6:55", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 6,5 km Z2 confortável. Desaquec.: 500m Z1.", "objetivo": "Restauração total das reservas de energia para iniciar os blocos mais desafiadores do macrociclo."}, {"ciclo": "Ciclo 2", "semana": "Semana 18", "semana_num": 18, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Retorno da sobrecarga; oxigenação muscular e preparação para blocos contínuos de limiar."}, {"ciclo": "Ciclo 2", "semana": "Semana 18", "semana_num": 18, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Contínuo 5 km Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "8 km (~47 min)", "tsi": 96, "is": "101%", "fc": "159-167 bpm (94-99%)", "pace": "5:48 - 6:05 (blocos)", "pse": "8.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 5 km CONTÍNUOS em Z4 (pace de prova dos 10 km). Desaquec.: 1,5 km Z1.", "objetivo": "Treino chave: metade da prova oficial no ritmo alvo (5:55-6:05/km) de forma contínua!"}, {"ciclo": "Ciclo 2", "semana": "Semana 18", "semana_num": 18, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Ritmo 10k", "intervalo": "48h após T2", "distancia": "12 km (~80 min)", "tsi": 108, "is": "91%", "fc": "137-165 bpm (81-98%)", "pace": "6:25-6:55 (base) / 5:48-6:05 (final)", "pse": "5.0", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 + 2,5 km no pace alvo de 10 km (~5:55/km). Desaquec.: 500m Z1.", "objetivo": "Capacidade psicológica e física de acelerar com 9 km de fadiga prévia nas pernas."}, {"ciclo": "Ciclo 2", "semana": "Semana 19", "semana_num": 19, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8,5 km (~59 min)", "tsi": 73, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 7 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Aumento gradual de volume para dar sustentação aos treinos fracionados de 2.700m."}, {"ciclo": "Ciclo 2", "semana": "Semana 19", "semana_num": 19, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Longo 3x2700m Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "8 km (~47 min)", "tsi": 100, "is": "102%", "fc": "159-168 bpm (94-99%)", "pace": "6:25 - 6:55", "pse": "8.0", "prescricao": "Aquec.: 1 km Z2. Principal: 3x 2.700m (3 trechos de 900m) em Z4 c/ 2 min 30s trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Séries de 2.700m representam mais de 1/4 da prova em cada repetição; altíssima robustez fisiológica."}, {"ciclo": "Ciclo 2", "semana": "Semana 19", "semana_num": 19, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "13 km (~91 min)", "tsi": 114, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 12 km Z2 rigoroso (gestão da FC no aclive de volta). Desaquec.: 500m Z1.", "objetivo": "Quebra da barreira dos 13 km; garantia de que a distância de 10 km não será obstáculo de resistência aeróbica."}, {"ciclo": "Ciclo 2", "semana": "Semana 20", "semana_num": 20, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8,5 km (~59 min)", "tsi": 73, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 7 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Suporte metabólico de base; manutenção da oxidação lipídica e preservação neuromuscular."}, {"ciclo": "Ciclo 2", "semana": "Semana 20", "semana_num": 20, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Contínuo 6 km Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "8,5 km (~50 min)", "tsi": 104, "is": "103%", "fc": "160-168 bpm (95-99%)", "pace": "5:48 - 6:05 (blocos)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2. Principal: 6 km CONTÍNUOS em Z4 sem pausas. Desaquec.: 1 km Z1.", "objetivo": "60% da prova de 10 km realizada sem descanso no pace exato do sub-1h; consolidação do limiar."}, {"ciclo": "Ciclo 2", "semana": "Semana 20", "semana_num": 20, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z4 (Pico Bloco 2)", "intervalo": "48h após T2", "distancia": "13 km (~88 min)", "tsi": 118, "is": "92%", "fc": "137-166 bpm (81-98%)", "pace": "6:25-6:55 (base) / 5:48-6:05 (final)", "pse": "5.0", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 + 3,5 km no pace de limiar Z4. Desaquec.: 500m Z1.", "objetivo": "PICO DO BLOCO 2: adaptação neuromuscular máxima para o esforço final nos 10 km."}, {"ciclo": "Ciclo 2", "semana": "Semana 21", "semana_num": 21, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Ativo Z1-Z2", "intervalo": "24-48h após CrossFit", "distancia": "5,5 km (~40 min)", "tsi": 44, "is": "80%", "fc": "125-145 bpm (74-86%)", "pace": "6:55 - 7:25", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4,5 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Semana regenerativa 3:1: recuperação profunda dos tecidos conectivos e recarga de glicogênio hepático."}, {"ciclo": "Ciclo 2", "semana": "Semana 21", "semana_num": 21, "treino": "Treino 2", "treino_num": 2, "tipo": "Fartlek Leve e Solto", "intervalo": "48h após T1", "distancia": "5 km (~33 min)", "tsi": 52, "is": "90%", "fc": "135-165 bpm (80-98%)", "pace": "6:45 (base) / 5:30 (estímulos)", "pse": "4 - 5", "prescricao": "Aquec.: 1,5 km Z2. Principal: 5x 1 min em Z4 c/ 2 min trote leve Z1. Desaquec.: 1 km Z1.", "objetivo": "Manutenção do reflexo miotático e reatividade dos pés sem acidose muscular."}, {"ciclo": "Ciclo 2", "semana": "Semana 21", "semana_num": 21, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Regenerativo Z2", "intervalo": "48h após T2", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-148 bpm (81-88%)", "pace": "6:25 - 6:55", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 7 km Z2 fácil e fluido. Desaquec.: 500m Z1.", "objetivo": "Encerramento da descarga; corpo pronto para o bloco de pico rumo ao teste oficial sub-1h."}, {"ciclo": "Ciclo 2", "semana": "Semana 22", "semana_num": 22, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Preparação orgânica para a série mais longa de limiar do plano."}, {"ciclo": "Ciclo 2", "semana": "Semana 22", "semana_num": 22, "treino": "Treino 2", "treino_num": 2, "tipo": "Séries Longas 2x3600m Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "9 km (~52 min)", "tsi": 108, "is": "103%", "fc": "160-168 bpm (95-99%)", "pace": "5:50 - 6:00 (pace agressivo)", "pse": "8 - 9", "prescricao": "Aquec.: 1 km Z2. Principal: 2x 3.600m (2 idas+voltas no trecho de 900m) em Z4 c/ 3 min trote Z1. Desaquec.: 800m Z1.", "objetivo": "7.200m de corrida em ritmo de prova fracionados em apenas 2 repetições; quebra definitiva do limiar."}, {"ciclo": "Ciclo 2", "semana": "Semana 22", "semana_num": 22, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "13,5 km (~94 min)", "tsi": 119, "is": "86%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 12,5 km Z2 contínuos (foco total na gestão da FC na volta aclive). Desaquec.: 500m Z1.", "objetivo": "Máxima capacidade de oxidação de gorduras e resistência de tendões e ligamentos."}, {"ciclo": "Ciclo 2", "semana": "Semana 23", "semana_num": 23, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8,5 km (~59 min)", "tsi": 73, "is": "85%", "fc": "137-151 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 7 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Suporte aeróbico para a semana de maior carga de treinamento do Ciclo 2."}, {"ciclo": "Ciclo 2", "semana": "Semana 23", "semana_num": 23, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Contínuo 6,5 km Z4", "intervalo": "48h após T1 ou WOD perna", "distancia": "9 km (~53 min)", "tsi": 110, "is": "103%", "fc": "160-168 bpm (95-99%)", "pace": "5:48 - 6:05 (blocos)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2. Principal: 6,5 km CONTÍNUOS em Z4 no ritmo dos 10 km. Desaquec.: 1 km Z1.", "objetivo": "Ensaio principal para a prova: quase 70% da distância total sustentada sem descanso!"}, {"ciclo": "Ciclo 2", "semana": "Semana 23", "semana_num": 23, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo 14 km (Pico de Volume)", "intervalo": "48h após T2", "distancia": "14 km (~95 min)", "tsi": 125, "is": "92%", "fc": "137-166 bpm (81-98%)", "pace": "6:25-6:55 (base) / 5:48-6:05 (final)", "pse": "5.0", "prescricao": "Aquec.: 500m Z1. Principal: 10 km Z2 + 3,5 km finais no pace de 10 km (< 6:00/km). Desaquec.: 500m Z1.", "objetivo": "PICO ABSOLUTO DE VOLUME DO MACROCICLO (14 km): consolidação inabalável da resistência para os 10 km."}, {"ciclo": "Ciclo 2", "semana": "Semana 24", "semana_num": 24, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo no circuito 900m. Desaquec.: 500m Z1.", "objetivo": "Manutenção da base oxidativa e recuperação entre sessões intensas."}, {"ciclo": "Ciclo 2", "semana": "Semana 24", "semana_num": 24, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Z5a (5x900m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8,5 km (~50 min)", "tsi": 102, "is": "105%", "fc": "169-173 bpm (100-102%)", "pace": "5:20 - 5:40 (tiros)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2 + 3 retas. Principal: 5x 900m (1 trecho) em Z5a c/ 450m trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Tolerância à acidose em velocidade específica de 5 km e preparação pré-teste de 10 km."}, {"ciclo": "Ciclo 2", "semana": "Semana 24", "semana_num": 24, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "12 km (~1h22)", "tsi": 105, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:25 - 6:55", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 11 km contínuos em Z2 (reduzir pace na subida da volta). Desaquec.: 500m Z1.", "objetivo": "Consolidação mitocondrial e resistência articular para sustentar 10 km com conforto."}, {"ciclo": "Ciclo 2", "semana": "Semana 25", "semana_num": 25, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2low", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 39, "is": "79%", "fc": "125-145 bpm (74-86%)", "pace": "6:55 - 7:25", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Descarga 3:1 pré-teste: restauração de glicogênio hepático/muscular e frescor neural."}, {"ciclo": "Ciclo 2", "semana": "Semana 25", "semana_num": 25, "treino": "Treino 2", "treino_num": 2, "tipo": "Ativação Ritmo 10 km", "intervalo": "48h após T1", "distancia": "4,5 km (~29 min)", "tsi": 48, "is": "90%", "fc": "145-162 bpm (86-96%)", "pace": "5:50 - 5:58 (blocos)", "pse": "5.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 3x 450m no ritmo-alvo de 10 km (< 6:00/km) c/ 450m Z1. Desaquec.: 800m Z1.", "objetivo": "Calibração proprioceptiva do pace sub-1h sem gerar fadiga residual."}, {"ciclo": "Ciclo 2", "semana": "Semana 25", "semana_num": 25, "treino": "Treino 3", "treino_num": 3, "tipo": "Rodagem Leve Z2", "intervalo": "48h após T2", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:25 - 6:55", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 5 km Z2 solta. Desaquec.: 500m Z1.", "objetivo": "Manutenção do fluxo sanguíneo e tônus muscular para o teste da Semana 26."}, {"ciclo": "Ciclo 2", "semana": "Semana 26", "semana_num": 26, "treino": "Treino 1", "treino_num": 1, "tipo": "Rodagem Solta Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~35 min)", "tsi": 42, "is": "83%", "fc": "135-148 bpm (80-88%)", "pace": "6:25 - 6:55", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 4 km Z2 leve. Desaquec.: 500m caminhada.", "objetivo": "Abertura da semana de teste com baixo estresse metabólico."}, {"ciclo": "Ciclo 2", "semana": "Semana 26", "semana_num": 26, "treino": "Treino 2", "treino_num": 2, "tipo": "Soltura + Strides", "intervalo": "48h após T1", "distancia": "4 km (~28 min)", "tsi": 38, "is": "84%", "fc": "130-152 bpm (77-90%)", "pace": "6:25 - 6:55", "pse": "3.0", "prescricao": "Aquec.: 3 km Z1/Z2. Principal: 4x 100m acelerações fluidas c/ 1 min caminhada. Desaquec.: 600m Z1.", "objetivo": "Polimento final e ativação de fibras rápidas antes dos 10 km."}, {"ciclo": "Ciclo 2", "semana": "Semana 26", "semana_num": 26, "treino": "Treino 3", "treino_num": 3, "tipo": "Teste Oficial 10 km (< 1h)", "intervalo": "48-72h após T2 (descansado)", "distancia": "12 km (~1h10)", "tsi": 128, "is": "106%", "fc": "162-174 bpm (96-103%)", "pace": "5:45 - 5:58 (meta < 6:00)", "pse": "9.0", "prescricao": "Aquec.: 1 km Z1/Z2 + along. dinâmico. Principal: 10 km contínuos buscando pace < 6:00/km (negative split na 2ª metade). Desaquec.: 1 km caminhada/trote.", "objetivo": "Avaliação oficial da meta de 10 km < 1h; atualizar LTHR e Pace de Limiar no relógio e na aba Perfil!"}, {"ciclo": "Ciclo 3", "semana": "Semana 27", "semana_num": 27, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7 km (~48 min)", "tsi": 60, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 5,5 km Z2 contínuo no trecho plano/declive. Desaquec.: 500m Z1.", "objetivo": "Retomada pós-teste de 10 km, reoxigenação mitocondrial e reativação da oxidação lipídica."}, {"ciclo": "Ciclo 3", "semana": "Semana 27", "semana_num": 27, "treino": "Treino 2", "treino_num": 2, "tipo": "Tiros Z5b (6x450m VO2máx)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7 km (~42 min)", "tsi": 88, "is": "105%", "fc": "174-179 bpm (103-106%)", "pace": "4:20 - 4:50 (tiros)", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2 + educativos de passada. Principal: 6x 450m (meio circuito) em Z5b c/ 450m trote Z1 (alternar sentido ida/volta). Desaquec.: 1 km Z1.", "objetivo": "Estímulo agudo de VO2máx e potência aeróbica para a meta dos 2.400m (< 10:30), recrutando fibras tipo IIa."}, {"ciclo": "Ciclo 3", "semana": "Semana 27", "semana_num": 27, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "10 km (~69 min)", "tsi": 88, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 contínuos (segurar na subida para não passar de 151 bpm). Desaquec.: 500m Z1.", "objetivo": "Suporte aeróbico periférico e resistência de base sem comprometer a recuperação neuromuscular."}, {"ciclo": "Ciclo 3", "semana": "Semana 28", "semana_num": 28, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6 km Z2 contínuo e estável. Desaquec.: 500m Z1.", "objetivo": "Manutenção da capacidade oxidativa e economia de corrida pré-sessão de potência."}, {"ciclo": "Ciclo 3", "semana": "Semana 28", "semana_num": 28, "treino": "Treino 2", "treino_num": 2, "tipo": "Pirâmide Curta Z5a/Z5b (450-900-900-450m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7,5 km (~45 min)", "tsi": 92, "is": "106%", "fc": "170-178 bpm (101-105%)", "pace": "4:20 - 4:50 (tiros)", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2 + 4 acelerações. Principal: 450m Z5b + 900m Z5a + 900m Z5a + 450m Z5b (recup. 450m trote Z1 entre tiros). Desaquec.: 1 km Z1.", "objetivo": "Variação da demanda metabólica (VO2máx e limiar) com alternância entre trecho plano e inclinado."}, {"ciclo": "Ciclo 3", "semana": "Semana 28", "semana_num": 28, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2", "intervalo": "48h após T2", "distancia": "11 km (~76 min)", "tsi": 96, "is": "86%", "fc": "137-152 bpm (81-90%)", "pace": "6:15-6:45 (base) / 5:38-5:55 (final)", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 9,5 km em Z2 constante + 1 km final progressivo em Z3. Desaquec.: 500m Z1.", "objetivo": "Fortalecimento músculo-tendíneo e adaptação à fadiga terminal em ritmo aeróbico moderado."}, {"ciclo": "Ciclo 3", "semana": "Semana 29", "semana_num": 29, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 em terreno controlado. Desaquec.: 500m Z1.", "objetivo": "Eficiência na utilização de ácidos graxos livres e preservação de glicogênio muscular."}, {"ciclo": "Ciclo 3", "semana": "Semana 29", "semana_num": 29, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado 5x900m Z5b/Z5a (Pico Bloco 1)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8 km (~48 min)", "tsi": 98, "is": "107%", "fc": "172-178 bpm (102-105%)", "pace": "4:20 - 4:50 (tiros)", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 5x 900m (1 trecho completo ida ou volta) em Z5b c/ 2'30\" trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Pico de carga do Bloco 1: sustentação de alta fração do VO2máx e tolerância ao acúmulo de lactato."}, {"ciclo": "Ciclo 3", "semana": "Semana 29", "semana_num": 29, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 + Strides", "intervalo": "48h após T2", "distancia": "11,5 km (~80 min)", "tsi": 102, "is": "87%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 10 km Z2 + 4 acelerações (strides) de 100m c/ retorno caminhando. Desaquec.: 500m Z1.", "objetivo": "Fechamento do bloco de sobrecarga: resistência de base somada a estímulo neuromuscular de velocidade."}, {"ciclo": "Ciclo 3", "semana": "Semana 30", "semana_num": 30, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2", "intervalo": "24-48h após CrossFit", "distancia": "5,5 km (~40 min)", "tsi": 44, "is": "80%", "fc": "125-145 bpm (74-86%)", "pace": "6:45 - 7:15", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4,5 km Z1/Z2 baixa. Desaquec.: 500m caminhada e mobilidade.", "objetivo": "Descarga 3:1: redução da inflamação sistêmica, restauração de reservas energéticas e supercompensação."}, {"ciclo": "Ciclo 3", "semana": "Semana 30", "semana_num": 30, "treino": "Treino 2", "treino_num": 2, "tipo": "Rodagem Leve + Strides", "intervalo": "48h após T1", "distancia": "5 km (~34 min)", "tsi": 45, "is": "84%", "fc": "135-150 bpm (80-89%)", "pace": "6:15 - 6:45", "pse": "3.0", "prescricao": "Aquec.: 1 km Z1. Principal: 3,5 km Z2 suave + 4x 100m acelerações progressivas c/ 1' descanso. Desaquec.: 500m Z1.", "objetivo": "Manter tônus neuromuscular e dinâmica da passada sem induzir fadiga metabólica."}, {"ciclo": "Ciclo 3", "semana": "Semana 30", "semana_num": 30, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Regenerativo Z2", "intervalo": "48h após T2", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:15 - 6:45", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 6,5 km Z2 confortável no circuito. Desaquec.: 500m Z1.", "objetivo": "Concluir a semana regenerativa com o sistema muscular descansado e pronto para o Bloco 2 de VO2máx."}, {"ciclo": "Ciclo 3", "semana": "Semana 31", "semana_num": 31, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Reativação da oxidação lipídica e estabilização postural para o início do novo bloco de carga."}, {"ciclo": "Ciclo 3", "semana": "Semana 31", "semana_num": 31, "treino": "Treino 2", "treino_num": 2, "tipo": "Tiros Curtos Z5b (8x450m VO2máx)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8 km (~46 min)", "tsi": 96, "is": "107%", "fc": "174-179 bpm (103-106%)", "pace": "4:20 - 4:50 (tiros)", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2 + educativos. Principal: 8x 450m em Z5b c/ 1'30\" trote lento Z1 (alternar sentido ida declive / volta aclive). Desaquec.: 1 km Z1.", "objetivo": "Densidade elevada em VO2máx: ritmo superior ao alvo de 2.400m para desenvolver velocidade e recrutamento motor."}, {"ciclo": "Ciclo 3", "semana": "Semana 31", "semana_num": 31, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z3", "intervalo": "48h após T2", "distancia": "11 km (~75 min)", "tsi": 98, "is": "89%", "fc": "137-157 bpm (81-93%)", "pace": "6:15-6:45 (base) / 5:38-5:55 (final)", "pse": "5.0", "prescricao": "Aquec.: 500m Z1. Principal: 8 km Z2 contínuo + 2,5 km ritmo Z3 moderado. Desaquec.: 500m Z1.", "objetivo": "Resistência sob fadiga crescente, simulando a sustentação do ritmo na segunda metade de provas curtas e médias."}, {"ciclo": "Ciclo 3", "semana": "Semana 32", "semana_num": 32, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Manutenção da capilarização muscular e suporte oxidativo pré-treino longo intervalado."}, {"ciclo": "Ciclo 3", "semana": "Semana 32", "semana_num": 32, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Longo Z5a/Z5b (4x1200m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8,5 km (~51 min)", "tsi": 104, "is": "107%", "fc": "171-177 bpm (101-105%)", "pace": "6:15 - 6:45", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 4x 1.200m (1 trecho e 1/3 do circuito) em Z5a/Z5b c/ 2'30\" trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Sustentação prolongada em consumo máximo de oxigênio: base chave para o teste dos 2.400m e ritmo de 5 km."}, {"ciclo": "Ciclo 3", "semana": "Semana 32", "semana_num": 32, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "12 km (~83 min)", "tsi": 105, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 11 km contínuos em Z2 (manter cadência 175-180 spm). Desaquec.: 500m Z1.", "objetivo": "Eficiência de corrida em estado estável e consolidação da base cardiovascular."}, {"ciclo": "Ciclo 3", "semana": "Semana 33", "semana_num": 33, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Base metabólica para suportar a semana mais intensa de VO2máx do Ciclo 3."}, {"ciclo": "Ciclo 3", "semana": "Semana 33", "semana_num": 33, "treino": "Treino 2", "treino_num": 2, "tipo": "Tiros 6x900m Z5a/Z5b (Pico Bloco 2)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8,5 km (~50 min)", "tsi": 106, "is": "108%", "fc": "172-178 bpm (102-105%)", "pace": "4:20 - 4:50 (tiros)", "pse": "9 - 9.5", "prescricao": "Aquec.: 1,5 km Z2. Principal: 6x 900m (1 trecho ida/volta alternado) em Z5a/Z5b c/ 2' trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Pico máximo de potência aeróbica e tolerância lactática do Ciclo 3; 5.400m acumulados em ritmo forte."}, {"ciclo": "Ciclo 3", "semana": "Semana 33", "semana_num": 33, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 + Strides", "intervalo": "48h após T2", "distancia": "12 km (~83 min)", "tsi": 106, "is": "87%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 10,5 km Z2 + 4 retas de 100m aceleração fluida. Desaquec.: 500m Z1.", "objetivo": "Fechamento do bloco de pico antes do polimento e teste dos 2.400m."}, {"ciclo": "Ciclo 3", "semana": "Semana 34", "semana_num": 34, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2low", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 39, "is": "79%", "fc": "125-145 bpm (74-86%)", "pace": "6:45 - 7:15", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Início do polimento pré-teste 2.400m: eliminação de fadiga residual e recuperação do SNC."}, {"ciclo": "Ciclo 3", "semana": "Semana 34", "semana_num": 34, "treino": "Treino 2", "treino_num": 2, "tipo": "Ativação Ritmo 2.400m", "intervalo": "48h após T1", "distancia": "4,5 km (~28 min)", "tsi": 48, "is": "92%", "fc": "140-170 bpm (83-101%)", "pace": "4:20 - 4:35 (estímulos)", "pse": "5.0", "prescricao": "Aquec.: 2 km Z2 + drills. Principal: 3x 300m no ritmo alvo dos 2.400m (< 4:23/km) c/ 2' caminhada/trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Ajuste proprioceptivo da passada e biomecânica para quebrar 10:30 nos 2.400m sem fadiga."}, {"ciclo": "Ciclo 3", "semana": "Semana 34", "semana_num": 34, "treino": "Treino 3", "treino_num": 3, "tipo": "Rodagem Leve Z2", "intervalo": "48h após T2", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:15 - 6:45", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 5 km Z2 relaxado. Desaquec.: 500m Z1.", "objetivo": "Manutenção da fluidez vascular e sensação de leveza muscular para a semana de teste."}, {"ciclo": "Ciclo 3", "semana": "Semana 35", "semana_num": 35, "treino": "Treino 1", "treino_num": 1, "tipo": "Rodagem Solta Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~35 min)", "tsi": 42, "is": "83%", "fc": "135-148 bpm (80-88%)", "pace": "6:15 - 6:45", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 4 km Z2 solto e relaxado. Desaquec.: 500m caminhada.", "objetivo": "Ativação pré-teste mantendo glicogênio intacto e musculatura sem tensão."}, {"ciclo": "Ciclo 3", "semana": "Semana 35", "semana_num": 35, "treino": "Treino 2", "treino_num": 2, "tipo": "TESTE OFICIAL 2.400M (< 10:30)", "intervalo": "48h após T1 (totalmente descansado)", "distancia": "5,4 km (~28 min)", "tsi": 78, "is": "115%", "fc": "174-182+ bpm (103-108%)", "pace": "4:15 - 4:22 (meta < 10:30 total)", "pse": "10.0", "prescricao": "Aquec.: 1,5 km Z2 progressivo + 3 acelerações + 5 min descanso. Principal: TESTE 2.400M MÁXIMO CONTÍNUO (meta < 10:30). Desaquec.: 1,5 km trote Z1 / caminhada.", "objetivo": "Avaliação oficial da meta dos 2.400m (< 10:30, evolução do tempo anterior 11:10-11:30); registrar tempo e FC máxima!"}, {"ciclo": "Ciclo 3", "semana": "Semana 35", "semana_num": 35, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Regenerativo Z2", "intervalo": "48h após T2", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "137-148 bpm (81-88%)", "pace": "6:15 - 6:45", "pse": "3 - 4", "prescricao": "Aquec.: 500m Z1. Principal: 7 km Z2 fácil e contínuo. Desaquec.: 500m Z1.", "objetivo": "Regeneração ativa pós-teste máximo, reabsorção de metabólitos e retomada da base."}, {"ciclo": "Ciclo 3", "semana": "Semana 36", "semana_num": 36, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Transição para o bloco focado na meta dos 5 km (< 25:30), reafirmando a base aeróbica."}, {"ciclo": "Ciclo 3", "semana": "Semana 36", "semana_num": 36, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Ritmo 5 km (4x1000m Z5a)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8 km (~47 min)", "tsi": 96, "is": "105%", "fc": "169-174 bpm (100-103%)", "pace": "5:00 - 5:20 (blocos)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2. Principal: 4x 1.000m em Z5a (pace alvo dos 5 km sub-25:30) c/ 2' trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Estabilização do ritmo específico de prova de 5 km em esforço intervalado fracionado."}, {"ciclo": "Ciclo 3", "semana": "Semana 36", "semana_num": 36, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "11,5 km (~80 min)", "tsi": 100, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 10,5 km Z2 constante (controle rígido de FC nas subidas). Desaquec.: 500m Z1.", "objetivo": "Sustentação de endurance geral e eficiência metabólica."}, {"ciclo": "Ciclo 3", "semana": "Semana 37", "semana_num": 37, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:15 - 6:45", "pse": "4.0", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m Z1.", "objetivo": "Oxidação de gorduras e prontidão fisiológica para a sessão de blocos longos de 5 km."}, {"ciclo": "Ciclo 3", "semana": "Semana 37", "semana_num": 37, "treino": "Treino 2", "treino_num": 2, "tipo": "Séries Longas 5 km (3x1800m Z5a)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8,5 km (~49 min)", "tsi": 105, "is": "106%", "fc": "169-174 bpm (100-103%)", "pace": "5:00 - 5:20 (blocos)", "pse": "9.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 3x 1.800m (1 volta completa ida e volta no circuito) em Z5a c/ 2'30\" trote Z1. Desaquec.: 1 km Z1.", "objetivo": "5.400m em ritmo de prova fracionados em 3 blocos: máxima capacidade de tolerância e ritmo para o teste dos 5 km."}, {"ciclo": "Ciclo 3", "semana": "Semana 37", "semana_num": 37, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z4 (Pico Ciclo 3)", "intervalo": "48h após T2", "distancia": "12 km (~80 min)", "tsi": 108, "is": "91%", "fc": "137-165 bpm (81-98%)", "pace": "6:15-6:45 (base) / 5:38-5:55 (final)", "pse": "5 - 6", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 + 2,5 km finais progressivos até Z4. Desaquec.: 500m Z1.", "objetivo": "Pico de carga do Ciclo 3: adaptação cardiovascular máxima e resistência mental à fadiga."}, {"ciclo": "Ciclo 3", "semana": "Semana 38", "semana_num": 38, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2low", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 39, "is": "79%", "fc": "125-145 bpm (74-86%)", "pace": "6:45 - 7:15", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Polimento e afunilamento pré-teste 5 km: recuperação articular e supercompensação de glicogênio."}, {"ciclo": "Ciclo 3", "semana": "Semana 38", "semana_num": 38, "treino": "Treino 2", "treino_num": 2, "tipo": "Ativação Ritmo 5 km", "intervalo": "48h após T1", "distancia": "4,5 km (~28 min)", "tsi": 48, "is": "91%", "fc": "140-168 bpm (83-99%)", "pace": "5:00 - 5:20 (blocos)", "pse": "4 - 5", "prescricao": "Aquec.: 1,5 km Z2. Principal: 3x 450m no pace exato dos 5 km (< 5:06/km) c/ 450m trote Z1. Desaquec.: 800m Z1.", "objetivo": "Memorização neuromuscular do pace alvo de 5 km (< 25:30) sem gerar acúmulo de lactato."}, {"ciclo": "Ciclo 3", "semana": "Semana 38", "semana_num": 38, "treino": "Treino 3", "treino_num": 3, "tipo": "Rodagem Leve Z2", "intervalo": "48h após T2", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:15 - 6:45", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 5 km Z2 relaxado e solto. Desaquec.: 500m Z1.", "objetivo": "Manutenção da homeostase e frescor muscular para a semana decisiva de teste."}, {"ciclo": "Ciclo 3", "semana": "Semana 39", "semana_num": 39, "treino": "Treino 1", "treino_num": 1, "tipo": "Rodagem Solta Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~35 min)", "tsi": 42, "is": "83%", "fc": "135-148 bpm (80-88%)", "pace": "6:15 - 6:45", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 4 km Z2 regenerativo. Desaquec.: 500m caminhada.", "objetivo": "Abertura da semana da prova dos 5 km com ativação metabólica branda."}, {"ciclo": "Ciclo 3", "semana": "Semana 39", "semana_num": 39, "treino": "Treino 2", "treino_num": 2, "tipo": "Soltura Pré-Prova + Strides", "intervalo": "48h após T1", "distancia": "4 km (~27 min)", "tsi": 38, "is": "84%", "fc": "130-155 bpm (77-92%)", "pace": "6:50 (base) / 4:35 (retas)", "pse": "3.0", "prescricao": "Aquec.: 3 km Z1/Z2 bem solto. Principal: 4x 100m acelerações progressivas c/ 1' caminhada. Desaquec.: 600m Z1.", "objetivo": "Calibração final do tônus neuromuscular e prontidão neural 48h antes da prova."}, {"ciclo": "Ciclo 3", "semana": "Semana 39", "semana_num": 39, "treino": "Treino 3", "treino_num": 3, "tipo": "TESTE OFICIAL 5 KM (< 25:30)", "intervalo": "48-72h após T2 (descansado)", "distancia": "7,5 km (~45 min)", "tsi": 95, "is": "110%", "fc": "169-178 bpm (100-105%)", "pace": "5:00 - 5:06 (meta total < 25:30)", "pse": "9.5 - 10", "prescricao": "Aquec.: 1,5 km Z2 progressivo + mobilidade + 2 retas. Principal: PROVA/TESTE 5 KM CONTÍNUO (meta < 25:30; ritmo constante a 5:04-5:06/km). Desaquec.: 1 km caminhada e trote leve Z1.", "objetivo": "Conquista da meta oficial dos 5 km sub-25:30 (superando marca anterior de 28:00-29:00); recalibrar zonas no Huawei Watch e encerrar Ciclo 3!"}, {"ciclo": "Ciclo 4", "semana": "Semana 40", "semana_num": 40, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1 leve. Principal: 6 km contínuos em Z2 (manter FC < 151 bpm no circuito de 900m). Desaquec.: 500m caminhada.", "objetivo": "Retomada da base aeróbica no Ciclo 4; oxidação lipídica e consolidação da eficiência cardiovascular pós-teste."}, {"ciclo": "Ciclo 4", "semana": "Semana 40", "semana_num": 40, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Limiar Z4 (3x1800m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7,9 km (~47 min)", "tsi": 92, "is": "102%", "fc": "159-168 bpm (94-99%)", "pace": "5:28 - 5:45 (blocos)", "pse": "7 - 8", "prescricao": "Aquec.: 1,5 km Z2 progressivo. Principal: 3x 1.800m (1 ida + 1 volta de 900m) em Z4 (159-168 bpm) c/ 2' trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Depuração de lactato em ritmo de limiar e consolidação da sustentação para prova de 10 km sub-58 min."}, {"ciclo": "Ciclo 4", "semana": "Semana 40", "semana_num": 40, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "11 km (~77 min)", "tsi": 96, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 10 km contínuos em Z2 estrita, controlando o ritmo no aclive do circuito para não estourar 150 bpm. Desaquec.: 500m caminhada.", "objetivo": "Resistência muscular periférica, biogênese mitocondrial e sustentação de volume semanal no Ciclo 4."}, {"ciclo": "Ciclo 4", "semana": "Semana 41", "semana_num": 41, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo e estável no circuito. Desaquec.: 500m caminhada.", "objetivo": "Oxidação lipídica e drenagem de metabólitos, preparando a musculatura para o treino intervalado de VO2máx."}, {"ciclo": "Ciclo 4", "semana": "Semana 41", "semana_num": 41, "treino": "Treino 2", "treino_num": 2, "tipo": "Tiros VO2máx Z5b (6x900m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7,9 km (~46 min)", "tsi": 102, "is": "107%", "fc": "174-179 bpm (103-106%)", "pace": "4:10 - 4:40 (tiros)", "pse": "9 - 9.5", "prescricao": "Aquec.: 1,5 km Z2. Principal: 6x 900m (alternando ida em descida e volta em subida) em Z5b c/ 2' trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "Elevação do débito cardíaco máximo e velocidade sustentada para manter a meta sub-10:30 nos 2.400m."}, {"ciclo": "Ciclo 4", "semana": "Semana 41", "semana_num": 41, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z4", "intervalo": "48h após T2", "distancia": "12 km (~80 min)", "tsi": 108, "is": "91%", "fc": "137-165 bpm (81-98%)", "pace": "6:05-6:35 (base) / 5:28-5:45 (final)", "pse": "5 - 7", "prescricao": "Aquec.: 500m Z1. Principal: 8,5 km Z2 fácil (137-150 bpm) + progressão final de 3 km em Z3/Z4 (155-165 bpm, ritmo de 10 km). Desaquec.: 500m trote Z1.", "objetivo": "Adaptação ao esforço sob fadiga prévia, simulando os quilômetros finais de uma prova de 10 km."}, {"ciclo": "Ciclo 4", "semana": "Semana 42", "semana_num": 42, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 constante. Desaquec.: 500m caminhada.", "objetivo": "Manutenção do volume e recuperação ativa entre treinos de alta exigência mecânica."}, {"ciclo": "Ciclo 4", "semana": "Semana 42", "semana_num": 42, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Run Z4 (6 km contínuos)", "intervalo": "48h após T1 ou WOD perna", "distancia": "8,5 km (~51 min)", "tsi": 104, "is": "103%", "fc": "160-168 bpm (95-99%)", "pace": "5:50 - 6:05 (bloco Z4)", "pse": "7 - 8", "prescricao": "Aquec.: 1,5 km Z2 progressivo. Principal: 6 km contínuos em Z4 estrito (160-168 bpm) administrando o ritmo no trecho de 900m. Desaquec.: 1 km Z1.", "objetivo": "Maximização da depuração de lactato em estado de equilíbrio (steady-state) prolongado; pilar para os 10 km."}, {"ciclo": "Ciclo 4", "semana": "Semana 42", "semana_num": 42, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "13 km (~91 min)", "tsi": 114, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "4 - 5", "prescricao": "Aquec.: 500m Z1. Principal: 12 km Z2 fluida com hidratação a cada 20 min. Desaquec.: 500m caminhada.", "objetivo": "Pico de volume do Bloco 1 do Ciclo 4; densidade mitocondrial e fortalecimento ósteoarticular."}, {"ciclo": "Ciclo 4", "semana": "Semana 43", "semana_num": 43, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2low", "intervalo": "24-48h após CrossFit", "distancia": "5,5 km (~40 min)", "tsi": 44, "is": "80%", "fc": "125-142 bpm (74-84%)", "pace": "6:35 - 7:05", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4,5 km em Z1/Z2 baixa, passada bem solta. Desaquec.: 500m caminhada.", "objetivo": "Semana regenerativa 3:1: descarga muscular, restauração enzimática e redução da inflamação."}, {"ciclo": "Ciclo 4", "semana": "Semana 43", "semana_num": 43, "treino": "Treino 2", "treino_num": 2, "tipo": "Rodagem Z2 + Strides", "intervalo": "48h após T1", "distancia": "5,4 km (~37 min)", "tsi": 45, "is": "84%", "fc": "135-150 bpm (80-89%)", "pace": "6:05 - 6:35", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 4,5 km Z2 relaxado + 4 acelerações progressivas de 100m (strides) com 1' caminhada. Desaquec.: 400m Z1.", "objetivo": "Manutenção do recrutamento neuromuscular e economia de passada sem fadiga metabólica."}, {"ciclo": "Ciclo 4", "semana": "Semana 43", "semana_num": 43, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Leve Z2 (Descarga)", "intervalo": "48h após T2", "distancia": "7,5 km (~53 min)", "tsi": 64, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:05 - 6:35", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 6,5 km Z2 controlado sem estresse de ritmo. Desaquec.: 500m caminhada.", "objetivo": "Fechamento da semana de supercompensação 3:1; restabelecimento da prontidão para o Bloco 2."}, {"ciclo": "Ciclo 4", "semana": "Semana 44", "semana_num": 44, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo no circuito de 900m. Desaquec.: 500m caminhada.", "objetivo": "Retomada do ciclo de sobrecarga; estímulo lipolítico e consolidação da base aeróbica."}, {"ciclo": "Ciclo 4", "semana": "Semana 44", "semana_num": 44, "treino": "Treino 2", "treino_num": 2, "tipo": "Intervalado Misto Z4/Z5a (2x2700m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "7,9 km (~46 min)", "tsi": 106, "is": "104%", "fc": "162-172 bpm (96-102%)", "pace": "5:10 - 5:35 (blocos)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2. Principal: 2x 2.700m (exatamente 3 trechos de 900m: ida, volta, ida) em Z4/Z5a c/ 2'30\" trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "Transição fisiológica entre ritmo de 10 km e 5 km; tolerância a acidose moderada em blocos médios."}, {"ciclo": "Ciclo 4", "semana": "Semana 44", "semana_num": 44, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "12,5 km (~87 min)", "tsi": 110, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 11,5 km Z2 homogêneo, mantendo cadência entre 175-180 spm. Desaquec.: 500m Z1.", "objetivo": "Construção de resistência cardiovascular de longa duração e economia de locomoção."}, {"ciclo": "Ciclo 4", "semana": "Semana 45", "semana_num": 45, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8,5 km (~59 min)", "tsi": 73, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 7 km Z2 contínuo e estável. Desaquec.: 500m Z1.", "objetivo": "Aporte aeróbico volumoso para dar suporte à sessão de alta intensidade de VO2máx da semana."}, {"ciclo": "Ciclo 4", "semana": "Semana 45", "semana_num": 45, "treino": "Treino 2", "treino_num": 2, "tipo": "Velocidade Z5b (8x450m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "6,1 km (~37 min)", "tsi": 100, "is": "108%", "fc": "174-179 bpm (103-106%)", "pace": "4:10 - 4:40 (tiros)", "pse": "9 - 9.5", "prescricao": "Aquec.: 1,5 km Z2 progressivo + educativos. Principal: 8x 450m (meio trecho do circuito) em Z5b c/ 1'30\" trote/caminhada Z1. Desaquec.: 1 km Z1.", "objetivo": "Ritmo específico para 2.400m (< 10:15); alta potência neuromuscular e eficiência na fase de propulsão."}, {"ciclo": "Ciclo 4", "semana": "Semana 45", "semana_num": 45, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z4", "intervalo": "48h após T2", "distancia": "13,5 km (~89 min)", "tsi": 122, "is": "92%", "fc": "137-166 bpm (81-98%)", "pace": "6:05-6:35 (base) / 5:28-5:45 (final)", "pse": "5 - 7", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 + 4 km progressivos em ritmo de prova de 10 km (Z4, 160-166 bpm). Desaquec.: 500m trote Z1.", "objetivo": "Sustentação de ritmo exigente com glicogênio depletado; treino chave de maturidade de corrida."}, {"ciclo": "Ciclo 4", "semana": "Semana 46", "semana_num": 46, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8,5 km (~59 min)", "tsi": 73, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 7 km Z2 fluido. Desaquec.: 500m caminhada.", "objetivo": "Oxidação lipídica e prontidão mitocondrial para o treino de limiar contínuo mais extenso do ano."}, {"ciclo": "Ciclo 4", "semana": "Semana 46", "semana_num": 46, "treino": "Treino 2", "treino_num": 2, "tipo": "Tempo Run Z4 (7 km contínuos)", "intervalo": "48h após T1 ou WOD perna", "distancia": "9,5 km (~56 min)", "tsi": 114, "is": "104%", "fc": "160-168 bpm (95-99%)", "pace": "5:45 - 6:00 (bloco Z4)", "pse": "8.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 7 km contínuos em Z4 (160-168 bpm) no circuito de 900m, dosando potência na descida e subida. Desaquec.: 1 km Z1.", "objetivo": "Pico de capacidade anaeróbica de limiar contínuo; consolidação do patamar de corrida sub-58 min nos 10 km."}, {"ciclo": "Ciclo 4", "semana": "Semana 46", "semana_num": 46, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2 (Pico Anual)", "intervalo": "48h após T2", "distancia": "14 km (~98 min)", "tsi": 124, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "5.0", "prescricao": "Aquec.: 500m Z1. Principal: 13 km contínuos em Z2 com ingestão hídrica e sais a cada 25-30 min. Desaquec.: 500m caminhada.", "objetivo": "Maior distância aeróbica do macrociclo anual (14 km); máxima densidade mitocondrial e resistência mecânica."}, {"ciclo": "Ciclo 4", "semana": "Semana 47", "semana_num": 47, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2low", "intervalo": "24-48h após CrossFit", "distancia": "5,5 km (~40 min)", "tsi": 44, "is": "80%", "fc": "125-142 bpm (74-84%)", "pace": "6:35 - 7:05", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4,5 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Descarga 3:1 pós-pico de volume; drenagem linfática e regeneração do tecido conjuntivo."}, {"ciclo": "Ciclo 4", "semana": "Semana 47", "semana_num": 47, "treino": "Treino 2", "treino_num": 2, "tipo": "Fartlek Regenerativo (5x1')", "intervalo": "48h após T1", "distancia": "5 km (~34 min)", "tsi": 52, "is": "89%", "fc": "135-162 bpm (80-96%)", "pace": "6:10 (base) / 4:55-5:15 (tiros)", "pse": "4.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 5x (1 min em Z4 fluido + 2 min trote regenerativo Z1). Desaquec.: 1 km Z1.", "objetivo": "Ativação neuromuscular lúdica sem estresse de lactato, mantendo fluidez de passada."}, {"ciclo": "Ciclo 4", "semana": "Semana 47", "semana_num": 47, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Leve Z2 (Descarga)", "intervalo": "48h após T2", "distancia": "8 km (~56 min)", "tsi": 68, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:05 - 6:35", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 7 km Z2 leve e relaxado. Desaquec.: 500m caminhada.", "objetivo": "Fechamento da recuperação 3:1 com supercompensação fisiológica para a reta final da periodização."}, {"ciclo": "Ciclo 4", "semana": "Semana 48", "semana_num": 48, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m caminhada.", "objetivo": "Estabilização da oxidação de gorduras e manutenção do volume aeróbico semanal."}, {"ciclo": "Ciclo 4", "semana": "Semana 48", "semana_num": 48, "treino": "Treino 2", "treino_num": 2, "tipo": "Simulado Fracionado 2400m", "intervalo": "48h após T1 ou WOD perna", "distancia": "5,2 km (~31 min)", "tsi": 95, "is": "108%", "fc": "174-180+ bpm (103-107%)", "pace": "4:10 - 4:40 (tiros)", "pse": "9 - 9.5", "prescricao": "Aquec.: 1,5 km Z2 + retas. Principal: 1x 1.800m (1 volta) em ritmo forte de 2400m (< 4:20/km) + 3' trote Z1 + 2x 450m Z5b/c (< 4:15/km) c/ 1'30\" Z1. Desaquec.: 1 km Z1.", "objetivo": "Calibração precisa da tolerância anaeróbica e ritmo de prova para os 2.400m em condições reais."}, {"ciclo": "Ciclo 4", "semana": "Semana 48", "semana_num": 48, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "12 km (~84 min)", "tsi": 105, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 11 km Z2 constante e ritmado. Desaquec.: 500m caminhada.", "objetivo": "Sustentação da resistência aeróbica e suporte metabólico geral."}, {"ciclo": "Ciclo 4", "semana": "Semana 49", "semana_num": 49, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "8 km (~55 min)", "tsi": 68, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6,5 km Z2 contínuo. Desaquec.: 500m caminhada.", "objetivo": "Manutenção da eficiência mitocondrial e recuperação ativa."}, {"ciclo": "Ciclo 4", "semana": "Semana 49", "semana_num": 49, "treino": "Treino 2", "treino_num": 2, "tipo": "Cruise Intervals Z4/Z5a (4x1800m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "9,7 km (~57 min)", "tsi": 106, "is": "104%", "fc": "162-172 bpm (96-102%)", "pace": "5:28 - 5:45 (blocos)", "pse": "8 - 9", "prescricao": "Aquec.: 1,5 km Z2. Principal: 4x 1.800m (ida e volta de 900m) em Z4/Z5a (162-172 bpm) c/ 2' trote Z1 de intervalo. Desaquec.: 1 km Z1.", "objetivo": "Volume acumulado expressivo em ritmo de limiar e prova (7,2 km em ritmo forte), consolidando o pace de 10 km."}, {"ciclo": "Ciclo 4", "semana": "Semana 49", "semana_num": 49, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Progressivo Z2/Z4", "intervalo": "48h após T2", "distancia": "13 km (~86 min)", "tsi": 118, "is": "92%", "fc": "137-166 bpm (81-98%)", "pace": "6:05-6:35 (base) / 5:28-5:45 (final)", "pse": "5 - 7", "prescricao": "Aquec.: 500m Z1. Principal: 8,5 km Z2 + 4 km progressivos em ritmo controlado de 10 km (Z3/Z4). Desaquec.: 500m trote Z1.", "objetivo": "Condicionamento de final de prova com sensação de domínio de ritmo em quilometragens mais altas."}, {"ciclo": "Ciclo 4", "semana": "Semana 50", "semana_num": 50, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7,5 km (~52 min)", "tsi": 64, "is": "85%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1. Principal: 6 km Z2 contínuo. Desaquec.: 500m caminhada.", "objetivo": "Início da desaceleração progressiva de volume antes das semanas de polimento e reavaliação anual."}, {"ciclo": "Ciclo 4", "semana": "Semana 50", "semana_num": 50, "treino": "Treino 2", "treino_num": 2, "tipo": "Polimento Específico 5 km (4x900m)", "intervalo": "48h após T1 ou WOD perna", "distancia": "6,1 km (~36 min)", "tsi": 88, "is": "104%", "fc": "169-174 bpm (100-103%)", "pace": "4:50 - 5:10 (ritmo 5k)", "pse": "8.0", "prescricao": "Aquec.: 1,5 km Z2. Principal: 4x 900m (1 trecho) no pace específico de 5 km (< 5:06/km) c/ 2' trote Z1. Desaquec.: 1 km Z1.", "objetivo": "Ajuste fino de ritmo sem gerar fadiga residual acumulada; prontidão neuromuscular."}, {"ciclo": "Ciclo 4", "semana": "Semana 50", "semana_num": 50, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Leve Z2", "intervalo": "48h após T2", "distancia": "10 km (~70 min)", "tsi": 88, "is": "86%", "fc": "137-150 bpm (81-89%)", "pace": "6:05 - 6:35", "pse": "4.0", "prescricao": "Aquec.: 500m Z1. Principal: 9 km Z2 estável e relaxado. Desaquec.: 500m caminhada.", "objetivo": "Redução de volume de longo mantendo memória aeróbica antes do afunilamento final."}, {"ciclo": "Ciclo 4", "semana": "Semana 51", "semana_num": 51, "treino": "Treino 1", "treino_num": 1, "tipo": "Regenerativo Z1-Z2low", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~36 min)", "tsi": 39, "is": "79%", "fc": "125-142 bpm (74-84%)", "pace": "6:35 - 7:05", "pse": "2 - 3", "prescricao": "Aquec.: 500m caminhada. Principal: 4 km Z1/Z2 baixa. Desaquec.: 500m caminhada.", "objetivo": "Polimento pré-avaliação anual: restauração total do glicogênio e frescor do sistema nervoso central."}, {"ciclo": "Ciclo 4", "semana": "Semana 51", "semana_num": 51, "treino": "Treino 2", "treino_num": 2, "tipo": "Soltura Z2 + Strides", "intervalo": "48h após T1", "distancia": "4,9 km (~33 min)", "tsi": 42, "is": "84%", "fc": "135-150 bpm (80-89%)", "pace": "6:50 (base) / 4:30 (retas)", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 4 km Z2 solto + 4x 100m strides soltos c/ 1' descanso. Desaquec.: 400m Z1.", "objetivo": "Preservação da elasticidade muscular e ativação neuromuscular sem taxa de fadiga."}, {"ciclo": "Ciclo 4", "semana": "Semana 51", "semana_num": 51, "treino": "Treino 3", "treino_num": 3, "tipo": "Rodagem Solta Z2", "intervalo": "48h após T2", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "137-148 bpm (81-88%)", "pace": "6:05 - 6:35", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 5 km Z2 fácil e fluido. Desaquec.: 500m Z1.", "objetivo": "Chegada em supercompensação máxima e sensação de pernas leves para a semana final."}, {"ciclo": "Ciclo 4", "semana": "Semana 52", "semana_num": 52, "treino": "Treino 1", "treino_num": 1, "tipo": "Rodagem Solta Z2", "intervalo": "24-48h após CrossFit", "distancia": "5 km (~35 min)", "tsi": 42, "is": "83%", "fc": "135-148 bpm (80-88%)", "pace": "6:05 - 6:35", "pse": "3.0", "prescricao": "Aquec.: 500m Z1. Principal: 4 km Z2 regenerativo. Desaquec.: 500m caminhada.", "objetivo": "Ativação cardiovascular leve na abertura da semana de reavaliação anual."}, {"ciclo": "Ciclo 4", "semana": "Semana 52", "semana_num": 52, "treino": "Treino 2", "treino_num": 2, "tipo": "REAVALIAÇÃO ANUAL (5 KM ou 2.400M)", "intervalo": "48-72h após T1 (totalmente descansado)", "distancia": "8 km (~46 min)", "tsi": 88, "is": "112%", "fc": "170-182+ bpm (>100%)", "pace": "Ritmo máximo oficial", "pse": "10.0", "prescricao": "Aquec.: 1,5 km Z2 progressivo + mobilidade + 2 retas. Principal: TOMADA DE TEMPO OFICIAL DE FECHAMENTO ANUAL (5 km < 25:00 ou 2.400m < 10:15). Desaquec.: 1,5 km trote leve Z1 / caminhada.", "objetivo": "Consolidação e registro dos novos recordes pessoais do macrociclo anual de 52 semanas; atualização oficial do LTHR e zonas!"}, {"ciclo": "Ciclo 4", "semana": "Semana 52", "semana_num": 52, "treino": "Treino 3", "treino_num": 3, "tipo": "Transição e Regeneração Livre", "intervalo": "48h após T2", "distancia": "5 km (~36 min)", "tsi": 40, "is": "80%", "fc": "120-140 bpm (<83%)", "pace": "6:30 - 7:10 (livre)", "pse": "1 - 2", "prescricao": "Aquec.: Livre. Principal: 5 km Z1/Z2 sem relógio ou pressão de ritmo, celebrando as 52 semanas de consistência sem lesões. Desaquec.: Alongamento e hidratação.", "objetivo": "Conclusão bem-sucedida do Plano Anual de 52 Semanas! Transição ativa, celebração dos resultados e planejamento do Ano 2."}];
+
+    const CYCLE_META = {
+      "Ciclo 1": { label: "Base Aeróbica & Quebra de Platô", weeks: [1, 13], paceBonusSec: 0 },
+      "Ciclo 2": { label: "Limiar & 10 km < 1h", weeks: [14, 26], paceBonusSec: -8 },
+      "Ciclo 3": { label: "VO2máx: 2.400m & 5 km", weeks: [27, 39], paceBonusSec: -16 },
+      "Ciclo 4": { label: "Consolidação Mista Anual", weeks: [40, 52], paceBonusSec: -22 }
+    };
+
+    const REGEN_WEEKS = new Set([4, 8, 12, 17, 21, 25, 30, 34, 38, 43, 47, 51]);
+    const TEST_WEEKS = new Set([13, 26, 35, 39, 52]);
+
+    const ZONES_DEF = [
+      { id: "Z1", name: "Z1 • Recuperação", min: 0.65, max: 0.78, pMin: 1.24, pMax: 1.38, desc: "Soltura, trote leve ou caminhada" },
+      { id: "Z2", name: "Z2 • Base (FatMáx)", min: 0.79, max: 0.87, pMin: 1.15, pMax: 1.24, desc: "Construção aeróbica (FC manda mais que o pace)" },
+      { id: "Z3", name: "Z3 • Tempo", min: 0.88, max: 0.93, pMin: 1.06, pMax: 1.14, desc: "Ritmo moderado-firme / aeróbico alto" },
+      { id: "Z4", name: "Z4 • Limiar", min: 0.94, max: 0.99, pMin: 0.99, pMax: 1.05, desc: "Sustentação para 10 km < 1h" },
+      { id: "Z5a", name: "Z5a • Super-Limiar", min: 1.00, max: 1.02, pMin: 0.91, pMax: 0.98, desc: "Ritmo forte de 5 km" },
+      { id: "Z5b", name: "Z5b • VO2máx", min: 1.03, max: 1.06, pMin: 0.82, pMax: 0.90, desc: "Tiros para 2.400m" },
+      { id: "Z5c", name: "Z5c • Anaeróbio", min: 1.07, max: 1.15, pMin: 0.72, pMax: 0.81, desc: "Velocidade pura" }
+    ];
+
+    const STORAGE_KEY = "corrida_anual_52s_v2";
+    let state = {
+      selectedCycle: "Ciclo 1",
+      selectedWeek: 1,
+      selectedTreino: 1,
+      profile: {
+        lthr: 169,
+        fcMax: 186,
+        rai: 33.9,
+        pb5k: "28:00",
+        pb2400: "11:12",
+        m12min: 2550,
+        age: 34,
+        weight: 76
+      },
+      logs: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("corrida_anual_52s_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.selectedCycle = parsed.selectedCycle || "Ciclo 1";
+            state.selectedWeek = parsed.selectedWeek || 1;
+            state.selectedTreino = parsed.selectedTreino || 1;
+            state.logs = parsed.logs || {};
+            state.profile = { ...state.profile, ...(parsed.profile || {}) };
+            if (parsed.lthr && !parsed.profile) state.profile.lthr = Number(parsed.lthr);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const ind = document.getElementById("save-indicator");
+        if (ind) {
+          ind.classList.remove("opacity-0");
+          clearTimeout(window._saveTimer);
+          window._saveTimer = setTimeout(() => ind.classList.add("opacity-0"), 1200);
+        }
+      } catch (e) {}
+    }
+
+    function num(v) {
+      if (v === undefined || v === null || v === "") return null;
+      const n = Number(String(v).replace(",", "."));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function parsePaceToSec(p) {
+      if (!p) return null;
+      const m = String(p).replace("/km", "").replace("'", ":").replace('"', "").trim().match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+      if (!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number(m[3]) / 60 : 0);
+    }
+
+    function fmtPace(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return "—";
+      const s = Math.round(sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function getThresholdPaceSec() {
+      // Deriva o pace de limiar a partir do PB de 5k (ou fallback 2400m)
+      const s5k = parsePaceToSec(state.profile.pb5k);
+      if (s5k && s5k > 900) {
+        // 5k pace + ~4% = pace aproximado de limiar (~1h)
+        return (s5k / 5) * 1.04;
+      }
+      const s24 = parsePaceToSec(state.profile.pb2400);
+      if (s24 && s24 > 300) {
+        return (s24 / 2.4) * 1.15;
+      }
+      return 360; // 6:00/km fallback
+    }
+
+    function getZoneRange(zoneId, ciclo) {
+      const z = ZONES_DEF.find(x => x.id === zoneId) || ZONES_DEF[1];
+      const lthr = Number(state.profile.lthr) || 169;
+      const baseT = getThresholdPaceSec() + ((CYCLE_META[ciclo] && CYCLE_META[ciclo].paceBonusSec) || 0);
+      const minBpm = Math.round(lthr * z.min);
+      const maxBpm = z.max >= 1.10 ? Math.round(Number(state.profile.fcMax) || lthr * 1.1) : Math.round(lthr * z.max);
+      const minPace = Math.round(baseT * z.pMin);
+      const maxPace = Math.round(baseT * z.pMax);
+      return { minBpm, maxBpm, minPace, maxPace, z };
+    }
+
+    function workoutKey(w, t) { return `S${w}-T${t}`; }
+
+    function getLog(w, t) {
+      return state.logs[workoutKey(w, t)] || {
+        done: false, dateReal: "", distanceReal: "", durationReal: "", paceReal: "",
+        fcReal: "", fcmaxReal: "", cadenceReal: "", strideReal: "", elevationReal: "",
+        raiReal: "", loadReal: "", powerReal: "", rpeReal: "", crossfitReal: "", painReal: "", notas: ""
+      };
+    }
+
+    function setLog(w, t, patch) {
+      const k = workoutKey(w, t);
+      state.logs[k] = { ...getLog(w, t), ...patch };
+      saveState();
+    }
+
+    function getCycleForWeek(w) {
+      if (w <= 13) return "Ciclo 1";
+      if (w <= 26) return "Ciclo 2";
+      if (w <= 39) return "Ciclo 3";
+      return "Ciclo 4";
+    }
+
+    function detectPrimaryZone(item) {
+      const t = `${item.tipo}`.toLowerCase();
+      if (t.includes("regenerativo") || t.includes("transição")) return "Z1";
+      if (t.includes("teste") && t.includes("2.400")) return "Z5b";
+      if (t.includes("teste") && t.includes("5 km")) return "Z5a";
+      if (t.includes("teste") && t.includes("10 km")) return "Z4";
+      if (t.includes("z5b") || t.includes("vo2") || t.includes("tiros")) return "Z5b";
+      if (t.includes("z5a")) return "Z5a";
+      if (t.includes("limiar") || t.includes("tempo") || t.includes("cruise") || t.includes("z4")) return "Z4";
+      if (t.includes("progressivo") || t.includes("fartlek")) return "Z3";
+      return "Z2";
+    }
+
+    function renderProgress() {
+      const total = WORKOUTS.length;
+      let done = 0;
+      for (const w of WORKOUTS) if (getLog(w.semana_num, w.treino_num).done) done++;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progress-text").textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+      document.getElementById("progress-text-mobile").textContent = `${done} / ${total} treinos (${pct}%)`;
+      document.getElementById("progress-bar-mobile").style.width = `${pct}%`;
+      document.getElementById("header-lthr").textContent = state.profile.lthr;
+      document.getElementById("header-fcmax").textContent = state.profile.fcMax;
+      document.getElementById("header-rai").textContent = String(state.profile.rai).replace(".", ",");
+    }
+
+    function renderCycleTabs() {
+      document.getElementById("cycle-subtitle").textContent = CYCLE_META[state.selectedCycle].label;
+      document.querySelectorAll(".cycle-btn").forEach(btn => {
+        const active = btn.dataset.cycle === state.selectedCycle;
+        btn.className = active
+          ? "cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left bg-slate-900 text-white border-slate-900 shadow-sm"
+          : "cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+      });
+    }
+
+    function renderWeeksGrid() {
+      const [startW, endW] = CYCLE_META[state.selectedCycle].weeks;
+      const grid = document.getElementById("weeks-grid");
+      grid.innerHTML = "";
+      for (let w = startW; w <= endW; w++) {
+        const ws = WORKOUTS.filter(x => x.semana_num === w);
+        const allDone = ws.length > 0 && ws.every(x => getLog(w, x.treino_num).done);
+        const isSel = w === state.selectedWeek;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.week = w;
+        let cls = "relative py-2 px-1 rounded-lg text-xs font-bold border transition flex flex-col items-center justify-center ";
+        if (isSel) cls += "bg-emerald-600 text-white border-emerald-700 shadow-sm ring-2 ring-emerald-200";
+        else if (allDone) cls += "bg-emerald-50 text-emerald-800 border-emerald-200";
+        else if (TEST_WEEKS.has(w)) cls += "bg-amber-50 text-amber-800 border-amber-200";
+        else if (REGEN_WEEKS.has(w)) cls += "bg-sky-50 text-sky-800 border-sky-200";
+        else cls += "bg-white text-slate-700 border-slate-200 hover:bg-slate-50";
+        btn.className = cls;
+        const dotColor = isSel ? "bg-white/80" : allDone ? "bg-emerald-500" : TEST_WEEKS.has(w) ? "bg-amber-500" : REGEN_WEEKS.has(w) ? "bg-sky-500" : "bg-transparent";
+        btn.innerHTML = `<span>S${w}</span><span class="w-1.5 h-1.5 rounded-full ${dotColor} mt-0.5"></span>`;
+        grid.appendChild(btn);
+      }
+      document.getElementById("selected-week-label").textContent = `Semana ${state.selectedWeek}`;
+      const badge = document.getElementById("week-badge");
+      if (TEST_WEEKS.has(state.selectedWeek)) { badge.textContent = "Teste"; badge.className = "ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"; }
+      else if (REGEN_WEEKS.has(state.selectedWeek)) { badge.textContent = "Regen (3:1)"; badge.className = "ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800"; }
+      else { badge.textContent = "Carga"; badge.className = "ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"; }
+      document.getElementById("btn-prev-week").disabled = state.selectedWeek <= 1;
+      document.getElementById("btn-next-week").disabled = state.selectedWeek >= 52;
+    }
+
+    function renderWorkoutList() {
+      const list = document.getElementById("workout-list");
+      const ws = WORKOUTS.filter(x => x.semana_num === state.selectedWeek);
+      const tsi = ws.reduce((a, b) => a + (Number(b.tsi) || 0), 0);
+      document.getElementById("week-summary-pill").textContent = `TSI Semana: ${tsi}`;
+      list.innerHTML = "";
+      ws.forEach(item => {
+        const log = getLog(item.semana_num, item.treino_num);
+        const isSel = item.treino_num === state.selectedTreino;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.treino = item.treino_num;
+        btn.className = isSel
+          ? "w-full text-left p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 shadow-sm transition"
+          : "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wide ${isSel ? 'text-emerald-800' : 'text-slate-500'}">${item.treino}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${log.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${log.done ? 'Concluído' : 'Pendente'}</span>
+          </div>
+          <div class="mt-1 text-sm font-bold text-slate-900">${item.tipo}</div>
+          <div class="mt-1 text-xs text-slate-600">${item.distancia} • TSI ${item.tsi}</div>
+        `;
+        list.appendChild(btn);
+      });
+    }
+
+    function renderDetailCard() {
+      const item = WORKOUTS.find(x => x.semana_num === state.selectedWeek && x.treino_num === state.selectedTreino) || WORKOUTS[0];
+      const log = getLog(item.semana_num, item.treino_num);
+      const zoneId = detectPrimaryZone(item);
+      const zr = getZoneRange(zoneId, item.ciclo);
+
+      document.getElementById("det-breadcrumb").textContent = `${item.ciclo} • ${item.semana} • ${item.treino}`;
+      document.getElementById("det-tipo").textContent = item.tipo;
+      document.getElementById("det-intervalo").textContent = item.intervalo;
+      document.getElementById("det-distancia").textContent = item.distancia;
+      document.getElementById("det-tsi").textContent = item.tsi;
+      document.getElementById("det-is").textContent = item.is;
+      document.getElementById("det-pse").textContent = item.pse;
+
+      // DYNAMIC HR & PACE
+      document.getElementById("det-fc").textContent = `${zr.minBpm}–${zr.maxBpm} bpm (${zr.z.id})`;
+      document.getElementById("det-fc-note").textContent = `${Math.round(zr.z.min * 100)}–${Math.round(zr.z.max * 100)}% da LTHR (${state.profile.lthr} bpm)`;
+      document.getElementById("det-pace").textContent = `${fmtPace(zr.minPace)}–${fmtPace(zr.maxPace)}/km`;
+      document.getElementById("det-pace-note").textContent = `Referência plano: ${item.pace}`;
+
+      const z2Warn = document.getElementById("det-z2-warning");
+      if (zoneId === "Z2" || zoneId === "Z1") z2Warn.classList.remove("hidden");
+      else z2Warn.classList.add("hidden");
+
+      document.getElementById("det-prescricao").textContent = item.prescricao;
+      document.getElementById("det-objetivo").textContent = item.objetivo;
+      document.getElementById("det-terreno-dica").textContent = (zoneId === "Z1" || zoneId === "Z2")
+        ? "Circuito 900m (declive ida / aclive volta): priorize a FC. Se subir demais no retorno, reduza o pace ou caminhe trechos curtos."
+        : "Circuito 900m: 1 ida = 900m, ida+volta = 1.800m. Alterne o sentido nos tiros para equilibrar o esforço.";
+
+      const statusBadge = document.getElementById("det-status-badge");
+      const toggleBtn = document.getElementById("btn-toggle-done");
+      const toggleText = document.getElementById("btn-toggle-done-text");
+      if (log.done) {
+        statusBadge.textContent = "Concluído";
+        statusBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        toggleBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm";
+        toggleText.textContent = "Treino Concluído";
+      } else {
+        statusBadge.textContent = "Pendente";
+        statusBadge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200";
+        toggleBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white hover:bg-slate-100 text-slate-900 transition shadow-sm";
+        toggleText.textContent = "Marcar como Concluído";
+      }
+
+      Object.entries(LOG_FIELDS).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = log[key] ?? "";
+      });
+      renderWorkoutEvaluator();
+    }
+
+    const LOG_FIELDS = {
+      "input-date-real": "dateReal", "input-distance-real": "distanceReal", "input-duration-real": "durationReal",
+      "input-pace-real": "paceReal", "input-fc-real": "fcReal", "input-fcmax-real": "fcmaxReal",
+      "input-cadence-real": "cadenceReal", "input-stride-real": "strideReal", "input-elevation-real": "elevationReal",
+      "input-rai-real": "raiReal", "input-load-real": "loadReal", "input-power-real": "powerReal",
+      "input-rpe-real": "rpeReal", "input-crossfit-real": "crossfitReal", "input-pain-real": "painReal",
+      "input-notas": "notas"
+    };
+
+    Object.entries(LOG_FIELDS).forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", e => {
+        setLog(state.selectedWeek, state.selectedTreino, { [key]: e.target.value });
+        renderAnalytics();
+      });
+      if (key === "notas" || key === "paceReal") {
+        el.addEventListener("input", e => setLog(state.selectedWeek, state.selectedTreino, { [key]: e.target.value }));
+      }
+    });
+
+    function allLogs() {
+      return Object.entries(state.logs || {}).map(([key, l]) => {
+        const m = key.match(/^S(\d+)-T(\d+)$/);
+        if (!m) return null;
+        const w = WORKOUTS.find(x => x.semana_num === Number(m[1]) && x.treino_num === Number(m[2]));
+        return { ...l, key, week: Number(m[1]), training: Number(m[2]), workout: w };
+      }).filter(x => x && x.workout);
+    }
+
+    function buildWorkoutEvaluation(item, log) {
+      const zoneId = detectPrimaryZone(item);
+      const zr = getZoneRange(zoneId, item.ciclo);
+      const dist = num(log.distanceReal);
+      const dur = num(log.durationReal);
+      const paceSec = parsePaceToSec(log.paceReal) || ((dist > 0 && dur > 0) ? (dur * 60) / dist : null);
+      const fcAvg = num(log.fcReal);
+      const rpe = num(log.rpeReal);
+      const rai = num(log.raiReal);
+      const pain = num(log.painReal) || 0;
+      const findings = [];
+      let score = 82;
+      let verdict = "Execução sólida";
+      let badgeClass = "bg-emerald-100 text-emerald-800";
+
+      if (pain >= 2) {
+        score -= 35; verdict = "Alerta de dor"; badgeClass = "bg-rose-100 text-rose-800";
+        findings.push("Dor moderada/forte registrada: pause sessões intensas e progressões.");
+      }
+      if (fcAvg !== null) {
+        if (zoneId === "Z1" || zoneId === "Z2") {
+          if (fcAvg > zr.maxBpm + 3) {
+            score -= 14; if (pain < 2) { verdict = "FC acima da zona alvo"; badgeClass = "bg-amber-100 text-amber-800"; }
+            findings.push(`FC média (${fcAvg} bpm) passou do teto de ${zoneId} (${zr.maxBpm} bpm). Desacelere na subida ou intercale caminhada.`);
+          } else {
+            score += 8;
+            findings.push(`Ótimo controle aeróbico: FC média de ${fcAvg} bpm dentro da faixa ${zr.minBpm}–${zr.maxBpm} bpm.`);
+          }
+        } else {
+          findings.push(`FC média registrada: ${fcAvg} bpm (alvo ${zr.minBpm}–${zr.maxBpm} bpm).`);
+        }
+      }
+      if (paceSec !== null) findings.push(`Pace médio: ${fmtPace(paceSec)}/km (referência: ${fmtPace(zr.minPace)}–${fmtPace(zr.maxPace)}/km).`);
+      if (rai !== null) findings.push(`RAI Huawei registrado: ${String(rai).replace(".", ",")}.`);
+      if (rpe !== null) findings.push(`PSE percebida: ${rpe}/10.`);
+      if (!findings.length) findings.push("Preencha ou importe o print do Huawei Health para gerar análise detalhada.");
+
+      score = Math.max(30, Math.min(100, score));
+      return { updatedAt: new Date().toISOString(), score, verdict, badgeClass, findings, ef: (paceSec && fcAvg) ? Number(((1000 / paceSec) / fcAvg * 60).toFixed(2)) : null };
+    }
+
+    function evaluateAndSave(w, t) {
+      const item = WORKOUTS.find(x => x.semana_num === w && x.treino_num === t);
+      if (!item) return;
+      const fb = buildWorkoutEvaluation(item, getLog(w, t));
+      setLog(w, t, { feedback: fb });
+      renderWorkoutEvaluator();
+      renderAnalytics();
+    }
+
+    function renderWorkoutEvaluator() {
+      const log = getLog(state.selectedWeek, state.selectedTreino);
+      const out = document.getElementById("eval-output");
+      const meta = document.getElementById("eval-meta");
+      if (!log.feedback) {
+        meta.textContent = "Nenhum feedback salvo para esta sessão.";
+        out.innerHTML = `<p class="text-slate-600">Envie o print do Huawei Health ou preencha os campos acima e clique em <strong>Avaliar &amp; Salvar</strong>.</p>`;
+        return;
+      }
+      const fb = log.feedback;
+      meta.textContent = `Salvo em ${new Date(fb.updatedAt).toLocaleString("pt-BR")}`;
+      out.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-900">Nota: ${fb.score}/100</span>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${fb.badgeClass}">${fb.verdict}</span>
+        </div>
+        <ul class="list-disc pl-5 space-y-1 text-slate-700">${fb.findings.map(f => `<li>${f}</li>`).join("")}</ul>
+      `;
+    }
+
+    function renderAnalytics() {
+      const logs = allLogs().filter(x => x.done || num(x.distanceReal) > 0);
+      const km = logs.reduce((a, x) => a + (num(x.distanceReal) || 0), 0);
+      const withPace = logs.filter(x => num(x.distanceReal) > 0 && num(x.durationReal) > 0);
+      const avgPace = withPace.length ? withPace.reduce((a, x) => a + (num(x.durationReal) * 60 / num(x.distanceReal)), 0) / withPace.length : null;
+      const withRai = logs.filter(x => num(x.raiReal) > 0);
+      const avgRai = withRai.length ? withRai.reduce((a, x) => a + num(x.raiReal), 0) / withRai.length : null;
+
+      document.getElementById("kpi-logged").textContent = logs.length;
+      document.getElementById("kpi-km").textContent = km.toFixed(1).replace(".", ",") + " km";
+      document.getElementById("kpi-pace").textContent = avgPace ? fmtPace(avgPace) + "/km" : "—";
+      document.getElementById("kpi-rai").textContent = avgRai ? avgRai.toFixed(1).replace(".", ",") : "—";
+
+      const advice = document.getElementById("adaptive-advice");
+      const pain = logs.some(x => (num(x.painReal) || 0) >= 2);
+      if (pain) {
+        advice.className = "rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs sm:text-sm text-rose-900";
+        advice.textContent = "ALERTA DE SEGURANÇA: dor moderada/forte registrada em alguma sessão. Priorize recuperação antes de retomar intensidade.";
+      } else if (logs.length < 3) {
+        advice.className = "rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs sm:text-sm text-slate-800";
+        advice.textContent = `Você tem ${logs.length} treino(s) registrado(s). Registre pelo menos 3 sessões completas para liberar sugestões adaptativas de volume.`;
+      } else {
+        advice.className = "rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs sm:text-sm text-emerald-900";
+        advice.textContent = "Base de dados ativa! Continue registrando os prints do Huawei Health para acompanhar a evolução de FC média, pace e RAI.";
+      }
+
+      const fbs = logs.filter(x => x.feedback).reverse();
+      document.getElementById("eval-history-count").textContent = fbs.length;
+      document.getElementById("evolution-feedback-list").innerHTML = fbs.length
+        ? fbs.map(e => `<div class="rounded-lg bg-slate-50 border p-2.5 text-xs flex items-center justify-between gap-2"><span class="font-semibold">${e.workout.semana} • ${e.workout.treino}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.feedback.badgeClass}">${e.feedback.verdict} (${e.feedback.score})</span></div>`).join("")
+        : `<p class="text-xs text-slate-500">Nenhum feedback salvo ainda.</p>`;
+    }
+
+    function renderProfileModal() {
+      document.getElementById("prof-lthr").value = state.profile.lthr;
+      document.getElementById("prof-fcmax").value = state.profile.fcMax;
+      document.getElementById("prof-rai").value = state.profile.rai;
+      document.getElementById("prof-5k").value = state.profile.pb5k;
+      document.getElementById("prof-2400").value = state.profile.pb2400;
+      document.getElementById("prof-12m").value = state.profile.m12min;
+      document.getElementById("prof-age").value = state.profile.age;
+      document.getElementById("prof-weight").value = state.profile.weight;
+      document.getElementById("prof-tpace-display").textContent = `${fmtPace(getThresholdPaceSec())}/km`;
+
+      const tbody = document.getElementById("zones-table-body");
+      tbody.innerHTML = ZONES_DEF.map(z => {
+        const r = getZoneRange(z.id, state.selectedCycle);
+        return `<tr>
+          <td class="py-2 pr-2 font-bold text-slate-900 whitespace-nowrap">${z.name}</td>
+          <td class="py-2 px-2 text-slate-600">${Math.round(z.min * 100)}–${Math.round(z.max * 100)}%</td>
+          <td class="py-2 px-2 font-bold text-rose-700 whitespace-nowrap">${r.minBpm}–${r.maxBpm} bpm</td>
+          <td class="py-2 px-2 font-semibold text-sky-700 whitespace-nowrap">${fmtPace(r.minPace)}–${fmtPace(r.maxPace)}/km</td>
+          <td class="py-2 pl-2 text-slate-600">${z.desc}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // === HUAWEI HEALTH SCREENSHOT OCR PARSER ===
+    let pendingOcr = null;
+    function parseHuaweiText(raw) {
+      const t = raw.replace(/\s+/g, " ");
+      const out = {};
+      // Distance: "5,00 km" or "7.01 km"
+      const mDist = t.match(/(\d+[.,]\d{1,2})\s*km/i);
+      if (mDist) out.distanceReal = mDist[1].replace(",", ".");
+      // Duration: "00:29:06" or "49:26"
+      const mDur = t.match(/(?:Dura[cç][aã]o|Tempo)[^0-9]{0,15}(\d{1,2}):(\d{2}):(\d{2})/i) || t.match(/\b(0\d|\d{2}):(\d{2}):(\d{2})\b/);
+      if (mDur) out.durationReal = (Number(mDur[1]) * 60 + Number(mDur[2]) + Number(mDur[3]) / 60).toFixed(1);
+      // Pace: 5'49"/km or 6'58"/km or 7:03/km
+      const mPace = t.match(/(\d)[':′](\d{2})["″]?\s*\/\s*km/i);
+      if (mPace) out.paceReal = `${mPace[1]}:${mPace[2]}`;
+      // Avg HR: 176 bpm / 163 bpm
+      const mHr = t.match(/(?:card[ií]aca\s*m[eé]dia|FC\s*m[eé]dia)[^0-9]{0,20}(\d{2,3})\s*bpm/i) || t.match(/(\d{3})\s*bpm/i);
+      if (mHr) out.fcReal = mHr[1];
+      // Cadence: 172 passo/min
+      const mCad = t.match(/(\d{2,3})\s*passos?\/min/i);
+      if (mCad) out.cadenceReal = mCad[1];
+      // Stride: 100 cm
+      const mStr = t.match(/(?:Passo\s*m[eé]dio)[^0-9]{0,15}(\d{2,3})\s*cm/i) || t.match(/\b([6-9]\d|1\d{2})\s*cm\b/i);
+      if (mStr) out.strideReal = mStr[1];
+      // RAI: 33,9
+      const mRai = t.match(/RAI[^0-9]{0,15}(\d{2}[.,]\d)/i);
+      if (mRai) out.raiReal = mRai[1].replace(",", ".");
+      // Load: Carga de treinamento 165
+      const mLoad = t.match(/Carga[^0-9]{0,20}(\d{2,3})/i);
+      if (mLoad) out.loadReal = mLoad[1];
+      // Power: 238 W
+      const mPow = t.match(/(\d{2,3})\s*W\b/i);
+      if (mPow) out.powerReal = mPow[1];
+      // Elevation gain: 12,2 m
+      const mElev = t.match(/(?:eleva[cç][aã]o)[^0-9]{0,15}(\d+[.,]?\d*)\s*m/i);
+      if (mElev) out.elevationReal = mElev[1].replace(",", ".");
+      return out;
+    }
+
+    document.getElementById("huawei-screenshot-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("ocr-status");
+      const wrap = document.getElementById("ocr-preview-wrap");
+      const thumb = document.getElementById("ocr-thumb");
+      status.classList.remove("hidden");
+      status.innerHTML = `<span class="animate-pulse font-semibold text-emerald-700">Carregando leitor de imagem (Tesseract.js)... aguarde alguns segundos.</span>`;
+      thumb.src = URL.createObjectURL(file);
+      wrap.classList.remove("hidden");
+
+      try {
+        if (!window.Tesseract) {
+          await new Promise((res, rej) => {
+            const s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+            s.onload = res;
+            s.onerror = () => rej(new Error("Sem internet para carregar o leitor OCR."));
+            document.head.appendChild(s);
+          });
+        }
+        status.innerHTML = `<span class="font-semibold text-emerald-700">Lendo números do print do Huawei Health...</span>`;
+        const { data: { text } } = await window.Tesseract.recognize(file, "por+eng");
+        document.getElementById("ocr-raw-text").value = text || "";
+        pendingOcr = parseHuaweiText(text || "");
+        const entries = Object.entries(pendingOcr);
+        const labels = {
+          distanceReal: "Distância (km)", durationReal: "Tempo (min)", paceReal: "Pace", fcReal: "FC média",
+          cadenceReal: "Cadência", strideReal: "Passo (cm)", raiReal: "RAI", loadReal: "Carga",
+          powerReal: "Potência (W)", elevationReal: "Elevação (m)"
+        };
+        document.getElementById("ocr-fields-preview").innerHTML = entries.length
+          ? entries.map(([k, v]) => `<div><span class="text-slate-500">${labels[k] || k}:</span> <strong>${v}</strong></div>`).join("")
+          : `<div class="col-span-2 text-amber-700">Não consegui identificar campos automaticamente. Clique em "Ver texto bruto" ou preencha manualmente.</div>`;
+        status.innerHTML = entries.length
+          ? `<span class="text-emerald-700 font-semibold">✓ ${entries.length} métrica(s) lida(s)! Confira e clique em "Aplicar ao Treino".</span>`
+          : `<span class="text-amber-700 font-semibold">Leitura concluída com poucos campos.</span>`;
+      } catch (err) {
+        status.innerHTML = `<span class="text-rose-700 font-semibold">Erro ao ler imagem: ${err.message}</span>`;
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-toggle-ocr-text").addEventListener("click", () => {
+      document.getElementById("ocr-raw-text").classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-apply-ocr").addEventListener("click", () => {
+      if (!pendingOcr || !Object.keys(pendingOcr).length) return;
+      const patch = { ...pendingOcr, done: true, dateReal: new Date().toISOString().slice(0, 10) };
+      if (pendingOcr.raiReal) state.profile.rai = Number(pendingOcr.raiReal) || state.profile.rai;
+      setLog(state.selectedWeek, state.selectedTreino, patch);
+      evaluateAndSave(state.selectedWeek, state.selectedTreino);
+      renderAll();
+      document.getElementById("ocr-preview-wrap").classList.add("hidden");
+      document.getElementById("ocr-status").innerHTML = `<span class="text-emerald-700 font-semibold">✓ Dados do print aplicados e treino avaliado!</span>`;
+      pendingOcr = null;
+    });
+
+    // === FILE IMPORT (TCX/GPX/KML/CSV) ===
+    let pendingImport = null;
+    function xmlText(node, tag) { const e = node.getElementsByTagNameNS("*", tag)[0]; return e ? e.textContent.trim() : ""; }
+    document.getElementById("btn-import-activity").addEventListener("click", async () => {
+      const f = document.getElementById("activity-file").files[0];
+      const st = document.getElementById("import-status");
+      if (!f) { st.textContent = "Selecione um arquivo."; return; }
+      try {
+        const txt = await f.text();
+        const ext = (f.name.split(".").pop() || "").toLowerCase();
+        const d = {};
+        if (ext === "tcx" || ext === "gpx" || ext === "kml") {
+          const doc = new DOMParser().parseFromString(txt, "application/xml");
+          const hrs = [...doc.getElementsByTagNameNS("*", "Value"), ...doc.getElementsByTagNameNS("*", "hr")].map(n => num(n.textContent)).filter(v => v >= 40 && v <= 230);
+          const dists = [...doc.getElementsByTagNameNS("*", "DistanceMeters")].map(n => num(n.textContent)).filter(Boolean);
+          if (dists.length) d.distanceReal = (Math.max(...dists) / 1000).toFixed(2);
+          const tt = num(xmlText(doc, "TotalTimeSeconds"));
+          if (tt) d.durationReal = (tt / 60).toFixed(1);
+          if (hrs.length) { d.fcReal = Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length); d.fcmaxReal = Math.max(...hrs); }
+          st.textContent = hrs.length ? "Arquivo lido com frequência cardíaca." : "ATENÇÃO: este arquivo NÃO trouxe frequência cardíaca (comum em GPX/KML do Huawei Health). Preencha a FC média manualmente ou envie o print.";
+        } else if (ext === "csv") {
+          const rows = txt.trim().split(/\r?\n/).map(x => x.split(/[;,\t]/).map(v => v.trim().replace(/^"|"$/g, "")));
+          if (rows.length >= 2) {
+            const h = rows[0].map(x => x.toLowerCase()), r = rows[1];
+            const find = ns => { const i = h.findIndex(x => ns.some(n => x.includes(n))); return i >= 0 ? r[i] : ""; };
+            d.distanceReal = find(["dist", "km"]); d.durationReal = find(["dur", "tempo"]); d.fcReal = find(["fc", "hr", "heart"]);
+          }
+          st.textContent = "CSV lido.";
+        }
+        if (num(d.distanceReal) > 0 && num(d.durationReal) > 0) d.paceReal = fmtPace((num(d.durationReal) * 60) / num(d.distanceReal));
+        pendingImport = d;
+        const prev = document.getElementById("import-preview");
+        prev.classList.remove("hidden");
+        prev.innerHTML = Object.entries(d).filter(([, v]) => v).map(([k, v]) => `<div><strong>${k}:</strong> ${v}</div>`).join("") || "Nenhum campo detectado.";
+        document.getElementById("btn-apply-import").classList.remove("hidden");
+      } catch (err) {
+        st.textContent = "Erro: " + err.message;
+      }
+    });
+
+    document.getElementById("btn-apply-import").addEventListener("click", () => {
+      if (!pendingImport) return;
+      setLog(state.selectedWeek, state.selectedTreino, { ...pendingImport, done: true });
+      evaluateAndSave(state.selectedWeek, state.selectedTreino);
+      renderAll();
+      document.getElementById("btn-apply-import").classList.add("hidden");
+      document.getElementById("import-preview").classList.add("hidden");
+      pendingImport = null;
+    });
+
+    // === NAVIGATION & MODAL EVENTS ===
+    document.getElementById("cycle-tabs").addEventListener("click", e => {
+      const b = e.target.closest(".cycle-btn"); if (!b) return;
+      state.selectedCycle = b.dataset.cycle;
+      state.selectedWeek = CYCLE_META[state.selectedCycle].weeks[0];
+      state.selectedTreino = 1;
+      saveState(); renderAll();
+    });
+    document.getElementById("weeks-grid").addEventListener("click", e => {
+      const b = e.target.closest("button[data-week]"); if (!b) return;
+      state.selectedWeek = Number(b.dataset.week); state.selectedTreino = 1;
+      saveState(); renderAll();
+    });
+    document.getElementById("btn-prev-week").addEventListener("click", () => {
+      if (state.selectedWeek > 1) { state.selectedWeek--; state.selectedCycle = getCycleForWeek(state.selectedWeek); state.selectedTreino = 1; saveState(); renderAll(); }
+    });
+    document.getElementById("btn-next-week").addEventListener("click", () => {
+      if (state.selectedWeek < 52) { state.selectedWeek++; state.selectedCycle = getCycleForWeek(state.selectedWeek); state.selectedTreino = 1; saveState(); renderAll(); }
+    });
+    document.getElementById("workout-list").addEventListener("click", e => {
+      const b = e.target.closest("button[data-treino]"); if (!b) return;
+      state.selectedTreino = Number(b.dataset.treino); saveState(); renderWorkoutList(); renderDetailCard();
+    });
+    document.getElementById("btn-toggle-done").addEventListener("click", () => {
+      const cur = getLog(state.selectedWeek, state.selectedTreino);
+      const next = !cur.done;
+      setLog(state.selectedWeek, state.selectedTreino, { done: next, ...(next && !cur.dateReal ? { dateReal: new Date().toISOString().slice(0, 10) } : {}) });
+      if (next) evaluateAndSave(state.selectedWeek, state.selectedTreino);
+      renderAll();
+    });
+    document.getElementById("btn-run-evaluator").addEventListener("click", () => evaluateAndSave(state.selectedWeek, state.selectedTreino));
+
+    const profModal = document.getElementById("profile-modal");
+    document.getElementById("btn-open-profile").addEventListener("click", () => { renderProfileModal(); profModal.classList.remove("hidden"); });
+    document.getElementById("btn-close-profile").addEventListener("click", () => profModal.classList.add("hidden"));
+    profModal.addEventListener("click", e => { if (e.target === profModal) profModal.classList.add("hidden"); });
+    document.getElementById("btn-save-profile").addEventListener("click", () => {
+      state.profile = {
+        lthr: Math.max(120, Math.min(210, Number(document.getElementById("prof-lthr").value) || 169)),
+        fcMax: Math.max(140, Math.min(225, Number(document.getElementById("prof-fcmax").value) || 186)),
+        rai: Number(document.getElementById("prof-rai").value) || 33.9,
+        pb5k: document.getElementById("prof-5k").value.trim() || "28:00",
+        pb2400: document.getElementById("prof-2400").value.trim() || "11:12",
+        m12min: Number(document.getElementById("prof-12m").value) || 2550,
+        age: Number(document.getElementById("prof-age").value) || 34,
+        weight: Number(document.getElementById("prof-weight").value) || 76
+      };
+      saveState(); renderAll(); renderProfileModal(); profModal.classList.add("hidden");
+    });
+
+    document.getElementById("btn-export-backup").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "backup-corrida-52s-v2.json"; a.click(); URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("backup-file").addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text()); const restored = data.state || data;
+        if (restored.logs) { state = { ...state, ...restored }; saveState(); renderAll(); alert("Backup restaurado!"); }
+      } catch (err) { alert("Erro ao restaurar: " + err.message); }
+      e.target.value = "";
+    });
+    document.getElementById("btn-clear-logs").addEventListener("click", () => {
+      if (confirm("Apagar TODOS os registros deste navegador?")) { state.logs = {}; saveState(); renderAll(); }
+    });
+
+    function renderAll() {
+      renderProgress(); renderCycleTabs(); renderWeeksGrid(); renderWorkoutList(); renderDetailCard(); renderAnalytics();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
