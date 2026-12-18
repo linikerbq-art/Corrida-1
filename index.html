@@ -49,6 +49,9 @@
             <div id="progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
+        <button id="btn-next-pending" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i><span>Próximo</span>
+        </button>
         <button id="btn-open-profile" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shadow-sm">
           <i data-lucide="user-cog" class="w-4 h-4"></i>
           <span>Perfil &amp; Zonas</span>
@@ -306,6 +309,7 @@
           <h2 class="text-lg font-extrabold text-slate-900">Acompanhamento Real &amp; Arquivos</h2>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button id="btn-export-csv" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Exportar CSV</button>
           <button id="btn-export-backup" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Exportar Backup</button>
           <label class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Restaurar Backup<input id="backup-file" type="file" accept=".json,application/json" class="hidden"/></label>
           <button id="btn-clear-logs" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Limpar Registros</button>
@@ -320,6 +324,23 @@
       </div>
 
       <div id="adaptive-advice" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs sm:text-sm text-slate-800"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Curva de FC Média vs Teto Z2</h3>
+            <span id="chart-fc-meta" class="text-[11px] text-slate-500">Últimos treinos</span>
+          </div>
+          <svg id="chart-fc-svg" viewBox="0 0 420 140" class="w-full h-36 bg-slate-50 rounded-lg border border-slate-100"></svg>
+        </div>
+        <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Evolução do Pace Médio (/km)</h3>
+            <span id="chart-pace-meta" class="text-[11px] text-slate-500">Menor = mais rápido</span>
+          </div>
+          <svg id="chart-pace-svg" viewBox="0 0 420 140" class="w-full h-36 bg-slate-50 rounded-lg border border-slate-100"></svg>
+        </div>
+      </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="rounded-xl border border-slate-200 p-4 space-y-2.5">
@@ -491,15 +512,48 @@
       return 360; // 6:00/km fallback
     }
 
+    function getEmpiricalDriftSec() {
+      // Calcula o quanto o pace real esta deslocado em relacao a FC alvo nos logs do usuario
+      const logs = Object.values(state.logs || {});
+      const lthr = Number(state.profile.lthr) || 169;
+      const z2Cap = Math.round(lthr * 0.87); // ~147 bpm
+      const samples = [];
+      for (const l of logs) {
+        const fc = num(l.fcReal);
+        const pace = parsePaceToSec(l.paceReal) || ((num(l.distanceReal) > 0 && num(l.durationReal) > 0) ? (num(l.durationReal) * 60) / num(l.distanceReal) : null);
+        if (fc && pace && fc > z2Cap + 4) {
+          // ~12s/km de ajuste por 10 bpm acima do teto Z2 (conservador e realista)
+          const deltaSec = ((fc - z2Cap) / 10) * 14;
+          samples.push({ fc, pace, adjSec: Math.min(95, Math.max(25, deltaSec)) });
+        }
+      }
+      if (!samples.length) return { extraSec: 0, calibrated: false, avgFc: null };
+      const avgExtra = samples.reduce((a, b) => a + b.adjSec, 0) / samples.length;
+      const avgFc = Math.round(samples.reduce((a, b) => a + b.fc, 0) / samples.length);
+      return { extraSec: Math.round(avgExtra), calibrated: true, avgFc };
+    }
+
     function getZoneRange(zoneId, ciclo) {
       const z = ZONES_DEF.find(x => x.id === zoneId) || ZONES_DEF[1];
       const lthr = Number(state.profile.lthr) || 169;
       const baseT = getThresholdPaceSec() + ((CYCLE_META[ciclo] && CYCLE_META[ciclo].paceBonusSec) || 0);
       const minBpm = Math.round(lthr * z.min);
       const maxBpm = z.max >= 1.10 ? Math.round(Number(state.profile.fcMax) || lthr * 1.1) : Math.round(lthr * z.max);
-      const minPace = Math.round(baseT * z.pMin);
-      const maxPace = Math.round(baseT * z.pMax);
-      return { minBpm, maxBpm, minPace, maxPace, z };
+      let minPace = Math.round(baseT * z.pMin);
+      let maxPace = Math.round(baseT * z.pMax);
+      let calibrated = false;
+      let avgFc = null;
+
+      if (zoneId === "Z1" || zoneId === "Z2") {
+        const emp = getEmpiricalDriftSec();
+        if (emp.calibrated) {
+          calibrated = true;
+          avgFc = emp.avgFc;
+          minPace += emp.extraSec;
+          maxPace += Math.round(emp.extraSec * 1.35);
+        }
+      }
+      return { minBpm, maxBpm, minPace, maxPace, z, calibrated, avgFc };
     }
 
     function workoutKey(w, t) { return `S${w}-T${t}`; }
@@ -638,7 +692,9 @@
       document.getElementById("det-fc").textContent = `${zr.minBpm}–${zr.maxBpm} bpm (${zr.z.id})`;
       document.getElementById("det-fc-note").textContent = `${Math.round(zr.z.min * 100)}–${Math.round(zr.z.max * 100)}% da LTHR (${state.profile.lthr} bpm)`;
       document.getElementById("det-pace").textContent = `${fmtPace(zr.minPace)}–${fmtPace(zr.maxPace)}/km`;
-      document.getElementById("det-pace-note").textContent = `Referência plano: ${item.pace}`;
+      document.getElementById("det-pace-note").textContent = zr.calibrated
+        ? `Calibrado pela sua FC real (${zr.avgFc} bpm) • Plano: ${item.pace}`
+        : `Referência plano: ${item.pace}`;
 
       const z2Warn = document.getElementById("det-z2-warning");
       if (zoneId === "Z2" || zoneId === "Z1") z2Warn.classList.remove("hidden");
@@ -803,6 +859,57 @@
       document.getElementById("evolution-feedback-list").innerHTML = fbs.length
         ? fbs.map(e => `<div class="rounded-lg bg-slate-50 border p-2.5 text-xs flex items-center justify-between gap-2"><span class="font-semibold">${e.workout.semana} • ${e.workout.treino}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.feedback.badgeClass}">${e.feedback.verdict} (${e.feedback.score})</span></div>`).join("")
         : `<p class="text-xs text-slate-500">Nenhum feedback salvo ainda.</p>`;
+      renderCharts(logs);
+    }
+
+    function renderCharts(logs) {
+      const fcSvg = document.getElementById("chart-fc-svg");
+      const paceSvg = document.getElementById("chart-pace-svg");
+      if (!fcSvg || !paceSvg) return;
+
+      const sorted = [...logs].sort((a, b) => (a.dateReal || "").localeCompare(b.dateReal || "") || (a.week - b.week) || (a.training - b.training)).slice(-10);
+      const lthr = Number(state.profile.lthr) || 169;
+      const z2Cap = Math.round(lthr * 0.87);
+
+      const fcPts = sorted.map((l, i) => ({ i, v: num(l.fcReal), label: `S${l.week}T${l.training}` })).filter(p => p.v);
+      if (fcPts.length < 2) {
+        fcSvg.innerHTML = `<text x="210" y="74" text-anchor="middle" fill="#64748b" font-size="12">Registre ao menos 2 treinos com FC média</text>`;
+      } else {
+        const minV = Math.min(z2Cap - 10, ...fcPts.map(p => p.v));
+        const maxV = Math.max(lthr + 6, ...fcPts.map(p => p.v));
+        const yCap = 120 - ((z2Cap - minV) / (maxV - minV || 1)) * 96;
+        const coords = fcPts.map((p, idx) => {
+          const x = 36 + (idx / (fcPts.length - 1)) * 360;
+          const y = 120 - ((p.v - minV) / (maxV - minV || 1)) * 96;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        fcSvg.innerHTML = `
+          <line x1="36" y1="${yCap.toFixed(1)}" x2="396" y2="${yCap.toFixed(1)}" stroke="#f59e0b" stroke-dasharray="4 4" stroke-width="1.5"/>
+          <text x="40" y="${(yCap - 5).toFixed(1)}" fill="#b45309" font-size="10">Teto Z2 (${z2Cap} bpm)</text>
+          <polyline fill="none" stroke="#e11d48" stroke-width="2.5" points="${coords.join(" ")}"/>
+          ${coords.map((c, idx) => { const [x,y] = c.split(","); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#e11d48"/><text x="${x}" y="134" text-anchor="middle" fill="#475569" font-size="9">${fcPts[idx].label}</text>`; }).join("")}
+        `;
+      }
+
+      const pacePts = sorted.map((l, i) => {
+        const p = parsePaceToSec(l.paceReal) || ((num(l.distanceReal) > 0 && num(l.durationReal) > 0) ? (num(l.durationReal) * 60) / num(l.distanceReal) : null);
+        return { i, v: p, label: `S${l.week}T${l.training}` };
+      }).filter(p => p.v);
+      if (pacePts.length < 2) {
+        paceSvg.innerHTML = `<text x="210" y="74" text-anchor="middle" fill="#64748b" font-size="12">Registre ao menos 2 treinos com pace</text>`;
+      } else {
+        const minP = Math.min(...pacePts.map(p => p.v)) - 15;
+        const maxP = Math.max(...pacePts.map(p => p.v)) + 15;
+        const coords = pacePts.map((p, idx) => {
+          const x = 36 + (idx / (pacePts.length - 1)) * 360;
+          const y = 24 + ((p.v - minP) / (maxP - minP || 1)) * 96;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        paceSvg.innerHTML = `
+          <polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="${coords.join(" ")}"/>
+          ${coords.map((c, idx) => { const [x,y] = c.split(","); return `<circle cx="${x}" cy="${y}" r="3.5" fill="#0284c7"/><text x="${x}" y="134" text-anchor="middle" fill="#475569" font-size="9">${pacePts[idx].label}</text>`; }).join("")}
+        `;
+      }
     }
 
     function renderProfileModal() {
@@ -1007,6 +1114,15 @@
       renderAll();
     });
     document.getElementById("btn-run-evaluator").addEventListener("click", () => evaluateAndSave(state.selectedWeek, state.selectedTreino));
+    document.getElementById("btn-next-pending").addEventListener("click", () => {
+      const next = WORKOUTS.find(w => !getLog(w.semana_num, w.treino_num).done);
+      if (next) {
+        state.selectedWeek = next.semana_num;
+        state.selectedCycle = getCycleForWeek(next.semana_num);
+        state.selectedTreino = next.treino_num;
+        saveState(); renderAll();
+      }
+    });
 
     const profModal = document.getElementById("profile-modal");
     document.getElementById("btn-open-profile").addEventListener("click", () => { renderProfileModal(); profModal.classList.remove("hidden"); });
@@ -1026,6 +1142,18 @@
       saveState(); renderAll(); renderProfileModal(); profModal.classList.add("hidden");
     });
 
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const rows = [["Semana","Treino","Tipo","Data","Dist_km","Tempo_min","Pace","FC_media","FC_max","RAI","PSE","Dor","Notas"]];
+      for (const w of WORKOUTS) {
+        const l = getLog(w.semana_num, w.treino_num);
+        if (l.done || l.distanceReal || l.fcReal) {
+          rows.push([w.semana_num, w.treino_num, w.tipo, l.dateReal, l.distanceReal, l.durationReal, l.paceReal, l.fcReal, l.fcmaxReal, l.raiReal, l.rpeReal, l.painReal, (l.notas || "").replace(/;/g, ",")]);
+        }
+      }
+      const csv = rows.map(r => r.join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "corrida-52s-historico.csv"; a.click(); URL.revokeObjectURL(a.href);
+    });
     document.getElementById("btn-export-backup").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "backup-corrida-52s-v2.json"; a.click(); URL.revokeObjectURL(a.href);
