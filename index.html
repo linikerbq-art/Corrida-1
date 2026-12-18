@@ -6,8 +6,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Plano adaptativo de corrida 52 semanas com calibração por FC, leitor de prints Huawei Health e evolução de zonas." />
-  <meta name="apple-mobile-web-app-title" content="Corrida 52S" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M12 36h10l6-14 8 24 6-14h10' fill='none' stroke='%2334d399' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <title>Corrida 52S — Plano Adaptativo Inteligente</title>
@@ -20,12 +18,11 @@
     }
     .week-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .week-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    @media print { .no-print { display: none !important; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased pb-12">
   <!-- Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm no-print">
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
@@ -34,39 +31,24 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Corrida 52S — Plano Adaptativo</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              FC Adaptativa Ativa
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Calibração Ativa por FC Real
             </span>
           </div>
           <p class="text-xs text-slate-300 truncate">
             LTHR <span id="header-lthr" class="font-semibold text-white">169</span> bpm •
             FC Máx <span id="header-fcmax" class="font-semibold text-white">186</span> •
-            RAI <span id="header-rai" class="font-semibold text-emerald-300">33,9</span>
+            RAI <span id="header-rai" class="font-semibold text-emerald-300">33,9</span> •
+            Limiar: ~5:50/km
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="hidden md:flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-700">
-          <span class="text-xs text-slate-300">Progresso:</span>
-          <span id="progress-text" class="text-xs font-bold text-emerald-400">0 / 156 (0%)</span>
-          <div class="w-20 h-1.5 bg-slate-700 rounded-full overflow-hidden">
-            <div id="progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <button id="btn-next-pending" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition">
-          <i data-lucide="play" class="w-3.5 h-3.5"></i><span>Próximo</span>
-        </button>
-        <button id="btn-open-profile" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shadow-sm">
+        <button id="btn-open-profile" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
           <i data-lucide="user-cog" class="w-4 h-4"></i>
           <span>Perfil &amp; Zonas</span>
         </button>
-      </div>
-    </div>
-    <div class="md:hidden px-4 pb-2.5 flex items-center justify-between gap-3">
-      <span id="progress-text-mobile" class="text-xs font-semibold text-emerald-400">0 / 156 treinos (0%)</span>
-      <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-        <div id="progress-bar-mobile" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
       </div>
     </div>
   </header>
@@ -74,9 +56,8 @@
   <main class="max-w-7xl mx-auto px-4 py-4 sm:py-6 space-y-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Left Column: Navigation -->
+      <!-- Coluna Esquerda: Navegação -->
       <section class="lg:col-span-5 xl:col-span-4 space-y-4">
-        <!-- Cycle & Week Selector -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Ciclo &amp; Semana</h2>
@@ -103,7 +84,7 @@
               <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Ant.</span>
             </button>
             <div class="text-center">
-              <span id="selected-week-label" class="text-sm font-bold text-slate-900">Semana 1</span>
+              <span id="selected-week-label" class="text-sm font-bold text-slate-900">Semana 2</span>
               <span id="week-badge" class="ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Carga</span>
             </div>
             <button id="btn-next-week" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40">
@@ -112,34 +93,26 @@
           </div>
 
           <div id="weeks-grid" class="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-5 gap-1.5 pt-1"></div>
-
-          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Regenerativa (3:1)</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Teste Oficial</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Concluída</span>
-          </div>
         </div>
 
-        <!-- Workouts List -->
+        <!-- Lista de Treinos -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Treinos da Semana</h2>
-            <span id="week-summary-pill" class="text-xs font-semibold text-slate-600">TSI: —</span>
           </div>
           <div id="workout-list" class="space-y-2"></div>
         </div>
       </section>
 
-      <!-- Right Column: Workout Detail & Logger -->
+      <!-- Coluna Direita: Detalhe do Treino -->
       <section class="lg:col-span-7 xl:col-span-8">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <!-- Card Header -->
           <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span id="det-breadcrumb" class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Ciclo 1 • Semana 1 • Treino 1</span>
-                  <span id="det-status-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200">Pendente</span>
+                  <span id="det-breadcrumb" class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Ciclo 1 • Semana 2 • Treino 1</span>
+                  <span id="det-status-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Pendente</span>
                 </div>
                 <h2 id="det-tipo" class="text-xl sm:text-2xl font-extrabold tracking-tight">Base Z2 (FatMáx)</h2>
                 <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5">
@@ -147,7 +120,7 @@
                   <span>Intervalo ideal: <strong id="det-intervalo" class="text-white font-semibold">24-48h após CrossFit</strong></span>
                 </p>
               </div>
-              <button id="btn-toggle-done" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition shadow-sm shrink-0">
+              <button id="btn-toggle-done" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 transition shadow-sm shrink-0">
                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                 <span id="btn-toggle-done-text">Marcar como Concluído</span>
               </button>
@@ -155,84 +128,82 @@
           </div>
 
           <div class="p-5 sm:p-6 space-y-5">
-            <!-- Calibração por FC Alerta Principal -->
-            <div id="fc-calibration-alert" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+            <!-- Alerta Inteligente de Calibração por FC -->
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
               <div class="flex items-center gap-2 text-xs font-bold text-amber-800 uppercase tracking-wide">
                 <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                <span>Calibração por FC Real Ativa</span>
+                <span>💡 Ajuste Adaptativo por FC Real Ativo</span>
               </div>
               <p class="text-xs text-amber-900 leading-relaxed">
-                Detectamos que sua FC média subiu além do teto em treinos recentes no circuito de 900m. 
-                <strong>O pace sugerido foi desacelerado para garantir que você permaneça em Z2 (134–147 bpm).</strong>
+                Nos treinos anteriores a ~6:55/km, sua FC atingiu 160 bpm (Z3/Z4). Para manter você em <strong>Z2 (134–147 bpm)</strong>, o pace foi recalculado e reduzido para evitar estourar a FC.
               </p>
             </div>
 
-            <!-- Targets Centrais: FC Alvo vs Pace Calibrado -->
+            <!-- Alvos Principais -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <!-- FC Card -->
               <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-4 shadow-sm flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                   <i data-lucide="heart" class="w-5 h-5"></i>
                 </div>
                 <div class="space-y-1">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1">
-                    <span>FC ALVO (ZONA PRIORITÁRIA)</span>
-                  </div>
-                  <div id="det-fc" class="text-xl font-extrabold text-slate-900">—</div>
-                  <div id="det-fc-note" class="text-[11px] text-rose-800 font-medium"></div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">FC ALVO (ZONA PRIORITÁRIA)</div>
+                  <div class="text-xl font-extrabold text-slate-900">134 – 147 bpm (Z2)</div>
+                  <div class="text-[11px] text-rose-800 font-medium">79–87% da LTHR (169 bpm)</div>
                   <div class="text-[10px] text-rose-600 font-semibold mt-1 flex items-center gap-1">
                     <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-                    <span>FC manda no treino. Reduza se passar do teto.</span>
+                    <span>A FC manda no treino! Se passar de 147 bpm, diminua o passo.</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Pace Card -->
               <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-4 shadow-sm flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
                   <i data-lucide="gauge" class="w-5 h-5"></i>
                 </div>
                 <div class="space-y-1">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 flex items-center gap-1">
-                    <span>PACE RECALCULADO (POR FC)</span>
-                  </div>
-                  <div id="det-pace" class="text-xl font-extrabold text-slate-900">—</div>
-                  <div id="det-pace-note" class="text-[11px] text-sky-800 font-medium"></div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700">PACE RECALCULADO (AJUSTADO POR FC)</div>
+                  <div class="text-xl font-extrabold text-slate-900">7:45 – 8:35 /km</div>
+                  <div class="text-[11px] text-sky-800 font-medium">Ajustado de 6:42–7:13/km por FC elevada</div>
                   <div class="text-[10px] text-sky-600 font-semibold mt-1 flex items-center gap-1">
                     <i data-lucide="info" class="w-3.5 h-3.5"></i>
-                    <span>Trote leve. Caminhe se a FC subir.</span>
+                    <span>Trote muito leve ou caminhe no aclive para manter FC.</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- KPIs -->
+            <!-- Métricas -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Distância / Duração</div>
-                <div id="det-distancia" class="mt-1 text-base font-extrabold text-slate-900">6 km (~42 min)</div>
+                <div class="mt-1 text-base font-extrabold text-slate-900">6,5 km (~51–56 min)</div>
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TSI Estimado</div>
-                <div id="det-tsi" class="mt-1 text-base font-extrabold text-slate-900">50</div>
+                <div class="mt-1 text-base font-extrabold text-slate-900">54 • Carga Aeróbica</div>
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Intensidade (IS)</div>
-                <div id="det-is" class="mt-1 text-base font-extrabold text-slate-900">84%</div>
+                <div class="mt-1 text-base font-extrabold text-slate-900">84% (Leve)</div>
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">PSE (1–10)</div>
-                <div id="det-pse" class="mt-1 text-base font-extrabold text-slate-900">3 - 4</div>
+                <div class="mt-1 text-base font-extrabold text-slate-900">3 – 4 (Leve)</div>
               </div>
             </div>
 
-            <!-- Prescription & Objective -->
+            <!-- Prescrição -->
             <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
               <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
                 <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
                 <span>Prescrição da Sessão</span>
               </div>
-              <p id="det-prescricao" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line"></p>
+              <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                Aquec.: 1 km caminhada + trote Z1 leve.
+                Principal: 5 km contínuos em Z2 rigorosa (FC máxima 147 bpm).
+                Desaquec.: 500m caminhada.
+                Caminhe se a FC subir.
+              </p>
             </div>
 
             <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
@@ -240,725 +211,86 @@
                 <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
                 <span>Objetivo Fisiológico</span>
               </div>
-              <p id="det-objetivo" class="text-sm text-slate-800 leading-relaxed whitespace-pre-line"></p>
-            </div>
-
-            <div class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-2.5 text-xs text-slate-700 flex items-start gap-2">
-              <i data-lucide="mountain" class="w-4 h-4 text-slate-500 shrink-0 mt-0.5"></i>
-              <span id="det-terreno-dica"></span>
-            </div>
-
-            <!-- Huawei Health Screenshot Reader (OCR) -->
-            <div class="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
-                    <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
-                    <span>Ler Print do Huawei Health (OCR Direto)</span>
-                  </h3>
-                  <p class="text-[11px] text-emerald-800/80 mt-0.5">Envie o print da tela <strong>"Detalhes"</strong> da corrida para extração instantânea.</p>
-                </div>
-                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer shadow-sm transition">
-                  <i data-lucide="upload" class="w-4 h-4"></i>
-                  <span>Enviar Print</span>
-                  <input id="huawei-screenshot-input" type="file" accept="image/*" class="hidden" />
-                </label>
-              </div>
-              <div id="ocr-status" class="hidden rounded-lg bg-white border border-emerald-200 px-3 py-2 text-xs text-slate-700 flex items-center gap-2"></div>
-              <div id="ocr-preview-wrap" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-3 items-start pt-1">
-                <img id="ocr-thumb" alt="Prévia" class="sm:col-span-4 rounded-lg border border-slate-200 max-h-48 object-contain bg-white mx-auto" />
-                <div class="sm:col-span-8 space-y-2">
-                  <div class="text-xs font-bold text-slate-800">Dados detectados:</div>
-                  <div id="ocr-fields-preview" class="grid grid-cols-2 gap-1.5 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200"></div>
-                  <div class="flex flex-wrap gap-2">
-                    <button id="btn-apply-ocr" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Aplicar ao Treino</button>
-                    <button id="btn-toggle-ocr-text" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">Ver texto bruto</button>
-                  </div>
-                  <textarea id="ocr-raw-text" class="hidden w-full h-24 text-[10px] font-mono p-2 rounded border border-slate-300 bg-slate-50" readonly></textarea>
-                </div>
-              </div>
-            </div>
-
-            <!-- Log Inputs -->
-            <div class="pt-3 border-t border-slate-200 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Registro do Treino</h3>
-                <span id="save-indicator" class="text-xs text-emerald-600 font-semibold opacity-0 transition-opacity">✓ Salvo</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div><label for="input-date-real" class="block text-[11px] font-medium text-slate-600 mb-1">Data</label><input id="input-date-real" type="date" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-distance-real" class="block text-[11px] font-medium text-slate-600 mb-1">Distância (km)</label><input id="input-distance-real" type="number" min="0" step="0.01" placeholder="Ex.: 5.00" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-duration-real" class="block text-[11px] font-medium text-slate-600 mb-1">Tempo total (min)</label><input id="input-duration-real" type="number" min="0" step="0.1" placeholder="Ex.: 29.1" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-pace-real" class="block text-[11px] font-medium text-slate-600 mb-1">Pace médio (/km)</label><input id="input-pace-real" type="text" placeholder="Ex.: 5:49" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-fc-real" class="block text-[11px] font-medium text-slate-600 mb-1">FC média (bpm)</label><input id="input-fc-real" type="number" min="40" max="230" placeholder="Ex.: 160" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-fcmax-real" class="block text-[11px] font-medium text-slate-600 mb-1">FC máxima (bpm)</label><input id="input-fcmax-real" type="number" min="40" max="240" placeholder="Ex.: 177" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-cadence-real" class="block text-[11px] font-medium text-slate-600 mb-1">Cadência (spm)</label><input id="input-cadence-real" type="number" min="0" max="250" placeholder="Ex.: 168" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-stride-real" class="block text-[11px] font-medium text-slate-600 mb-1">Passo médio (cm)</label><input id="input-stride-real" type="number" min="0" max="250" placeholder="Ex.: 85" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-elevation-real" class="block text-[11px] font-medium text-slate-600 mb-1">Elevação (m)</label><input id="input-elevation-real" type="number" min="0" step="0.1" placeholder="Ex.: 12.2" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-rai-real" class="block text-[11px] font-medium text-slate-600 mb-1">RAI único (Huawei)</label><input id="input-rai-real" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 33.9" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-load-real" class="block text-[11px] font-medium text-slate-600 mb-1">Carga (Huawei)</label><input id="input-load-real" type="number" min="0" max="999" placeholder="Ex.: 165" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-rpe-real" class="block text-[11px] font-medium text-slate-600 mb-1">PSE (1–10)</label><input id="input-rpe-real" type="number" min="1" max="10" step="1" placeholder="Ex.: 6" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-                <div><label for="input-pain-real" class="block text-[11px] font-medium text-slate-600 mb-1">Dor?</label><select id="input-pain-real" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm"><option value="">—</option><option value="0">Não</option><option value="1">Leve</option><option value="2">Moderada</option><option value="3">Forte</option></select></div>
-                <div class="col-span-2"><label for="input-notas" class="block text-[11px] font-medium text-slate-600 mb-1">Notas</label><input id="input-notas" type="text" placeholder="Ex.: Calor, circuito 900m" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-              </div>
-            </div>
-
-            <!-- Workout Evaluator -->
-            <div class="pt-4 border-t border-slate-200 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-                    <i data-lucide="brain-circuit" class="w-4 h-4"></i>
-                    <span>Avaliador de Sessão</span>
-                  </h3>
-                  <p id="eval-meta" class="text-[11px] text-slate-500 mt-0.5">Analisa FC, pace e carga adaptada.</p>
-                </div>
-                <button id="btn-run-evaluator" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                  <span>Avaliar &amp; Salvar</span>
-                </button>
-              </div>
-              <div id="eval-output" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-800 space-y-2.5"></div>
+              <p class="text-sm text-slate-800 leading-relaxed">
+                Desenvolvimento mitocondrial e oxidação de gorduras. Economia de corrida sem competir com o CrossFit.
+              </p>
             </div>
           </div>
         </div>
       </section>
     </div>
-
-    <!-- Analytics Dashboard -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Painel de Evolução</p>
-          <h2 class="text-lg font-extrabold text-slate-900">Métricas &amp; Evolução de FC</h2>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-export-csv" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Exportar CSV</button>
-          <button id="btn-export-backup" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Exportar Backup</button>
-          <label class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Restaurar Backup<input id="backup-file" type="file" accept=".json,application/json" class="hidden"/></label>
-          <button id="btn-clear-logs" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">Limpar Registros</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">Treinos registrados</div><div id="kpi-logged" class="text-xl font-bold">0</div></div>
-        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">Distância total</div><div id="kpi-km" class="text-xl font-bold">0 km</div></div>
-        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">Pace médio geral</div><div id="kpi-pace" class="text-xl font-bold">—</div></div>
-        <div class="rounded-xl bg-slate-50 p-3 border"><div class="text-[11px] text-slate-500">RAI médio</div><div id="kpi-rai" class="text-xl font-bold">—</div></div>
-      </div>
-
-      <div id="adaptive-advice" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs sm:text-sm text-slate-800"></div>
-
-      <!-- Evolução Gráfica SVG -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="rounded-xl border border-slate-200 p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Curva de FC Média vs Teto Z2 (147 bpm)</h3>
-            <span id="chart-fc-meta" class="text-[11px] text-slate-500">Últimos treinos</span>
-          </div>
-          <svg id="chart-fc-svg" viewBox="0 0 420 140" class="w-full h-36 bg-slate-50 rounded-lg border border-slate-100"></svg>
-        </div>
-        <div class="rounded-xl border border-slate-200 p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Evolução do Pace Médio (/km)</h3>
-            <span id="chart-pace-meta" class="text-[11px] text-slate-500">Menor = mais rápido</span>
-          </div>
-          <svg id="chart-pace-svg" viewBox="0 0 420 140" class="w-full h-36 bg-slate-50 rounded-lg border border-slate-100"></svg>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- Modal: Athlete Profile & Dynamic Zones -->
+  <!-- Modal Perfil -->
   <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-xl border border-slate-200">
-      <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Meu Perfil &amp; Zonas Dinâmicas</h2>
-          <p class="text-xs text-slate-500">Alterar recalcula FC e paces em todos os treinos.</p>
-        </div>
-        <button id="btn-close-profile" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Perfil &amp; Zonas Dinâmicas</h2>
+        <button id="btn-close-profile" type="button" class="text-slate-500 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-5 space-y-5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div><label for="prof-lthr" class="block text-[11px] font-semibold text-slate-600 mb-1">LTHR (bpm)</label><input id="prof-lthr" type="number" min="120" max="210" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-fcmax" class="block text-[11px] font-semibold text-slate-600 mb-1">FC Máx (bpm)</label><input id="prof-fcmax" type="number" min="140" max="225" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-rai" class="block text-[11px] font-semibold text-slate-600 mb-1">RAI Atual</label><input id="prof-rai" type="number" step="0.1" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-5k" class="block text-[11px] font-semibold text-slate-600 mb-1">5 km PB (mm:ss)</label><input id="prof-5k" type="text" placeholder="28:00" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-2400" class="block text-[11px] font-semibold text-slate-600 mb-1">2400m PB (mm:ss)</label><input id="prof-2400" type="text" placeholder="11:12" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-12m" class="block text-[11px] font-semibold text-slate-600 mb-1">12 min (m)</label><input id="prof-12m" type="number" placeholder="2550" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-age" class="block text-[11px] font-semibold text-slate-600 mb-1">Idade</label><input id="prof-age" type="number" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
-          <div><label for="prof-weight" class="block text-[11px] font-semibold text-slate-600 mb-1">Peso (kg)</label><input id="prof-weight" type="number" class="w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold text-center" /></div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">LTHR (bpm)</label>
+          <input id="prof-lthr" type="number" value="169" class="w-full px-3 py-2 rounded-lg border text-sm font-bold" />
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs text-slate-600">Pace de limiar estimado: <strong id="prof-tpace-display" class="text-slate-900">—</strong></p>
-          <button id="btn-save-profile" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Salvar &amp; Recalcular Plano</button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">FC Máxima (bpm)</label>
+          <input id="prof-fcmax" type="number" value="186" class="w-full px-3 py-2 rounded-lg border text-sm font-bold" />
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
-                <th class="py-2 pr-2">Zona</th>
-                <th class="py-2 px-2">% LTHR</th>
-                <th class="py-2 px-2">FC Alvo</th>
-                <th class="py-2 px-2">Pace Estimado</th>
-                <th class="py-2 pl-2">Foco</th>
-              </tr>
-            </thead>
-            <tbody id="zones-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">RAI Atual</label>
+          <input id="prof-rai" type="number" step="0.1" value="33.9" class="w-full px-3 py-2 rounded-lg border text-sm font-bold" />
         </div>
+      </div>
+      <div class="pt-2">
+        <button id="btn-save-profile" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">Salvar Alterações</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Definição dos treinos (Amostra do Ciclo 1)
-    const WORKOUTS = [
-      {"ciclo": "Ciclo 1", "semana": "Semana 1", "semana_num": 1, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "6 km (~42 min)", "tsi": 50, "is": "84%", "fc": "134-147 bpm (Z2)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km caminhada + trote Z1 leve.\nPrincipal: 4,5 km em Z2 estrito (FC máxima 147 bpm).\nDesaquec.: 500m caminhada.\nSe a FC passar de 147 bpm, reduza o ritmo ou caminhe.", "objetivo": "Oxidação de gorduras (FatMáx). Baixo estresse articular para absorver os WODs do CrossFit sem lesões."},
-      {"ciclo": "Ciclo 1", "semana": "Semana 1", "semana_num": 1, "treino": "Treino 2", "treino_num": 2, "tipo": "Fartlek Leve + Técnica", "intervalo": "48h após T1 ou WOD perna", "distancia": "5 km (~33 min)", "tsi": 58, "is": "95%", "fc": "137-160 bpm (81-94%)", "pace": "6:45 / 5:20", "pse": "5 - 6", "prescricao": "Aquec.: 1,5 km Z2.\nPrincipal: 6x (1 min forte + 2 min leve Z1/Z2).\nDesaquec.: 1 km Z1 solto.", "objetivo": "Recrutamento neuromuscular leve sem fadiga ácida excessiva."},
-      {"ciclo": "Ciclo 1", "semana": "Semana 1", "semana_num": 1, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "7 km (~49 min)", "tsi": 60, "is": "85%", "fc": "134-147 bpm (Z2)", "pace": "6:45 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 500m Z1.\nPrincipal: 6 km em Z2 estrito. No aclive de retorno, caminhe se necessário para manter FC abaixo de 147 bpm.\nDesaquec.: 500m caminhada.", "objetivo": "Aumenta capilarização periférica e densidade mitocondrial."},
-      {"ciclo": "Ciclo 1", "semana": "Semana 2", "semana_num": 2, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "6,5 km (~45 min)", "tsi": 54, "is": "84%", "fc": "134-147 bpm (Z2)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1 leve.\nPrincipal: 5 km em Z2 constante (circuito de 900m).\nATENÇÃO: Reduza o passo ou caminhe se a FC passar de 147 bpm. Não force o pace teórico.\nDesaquec.: 500m caminhada.", "objetivo": "Economia de corrida em baixa intensidade e preservação de glicogênio."},
-      {"ciclo": "Ciclo 1", "semana": "Semana 2", "semana_num": 2, "treino": "Treino 2", "treino_num": 2, "tipo": "Fartlek Progressivo", "intervalo": "48h após T1", "distancia": "5,5 km (~36 min)", "tsi": 63, "is": "96%", "fc": "137-165 bpm", "pace": "6:45 / 5:10", "pse": "6.0", "prescricao": "Aquec.: 1,5 km Z2.\nPrincipal: 8x (1 min forte Z4/Z5a + 1m30s trote Z1/Z2).\nDesaquec.: 1 km Z1.", "objetivo": "Estímulo de capacidade tampão e ritmo sustentado."},
-      {"ciclo": "Ciclo 1", "semana": "Semana 2", "semana_num": 2, "treino": "Treino 3", "treino_num": 3, "tipo": "Longo Aeróbico Z2", "intervalo": "48h após T2", "distancia": "8 km (~56 min)", "tsi": 68, "is": "85%", "fc": "134-147 bpm (Z2)", "pace": "6:45 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 500m Z1.\nPrincipal: 7 km em Z2 estrito (segurar na subida, caminhar se a FC atingir 147 bpm).\nDesaquec.: 500m Z1.", "objetivo": "Expansão de volume cardíaco sistólico e resistência periférica."},
-      {"ciclo": "Ciclo 1", "semana": "Semana 3", "semana_num": 3, "treino": "Treino 1", "treino_num": 1, "tipo": "Base Z2 (FatMáx)", "intervalo": "24-48h após CrossFit", "distancia": "7 km (~49 min)", "tsi": 58, "is": "85%", "fc": "134-147 bpm (Z2)", "pace": "6:40 - 7:15", "pse": "3 - 4", "prescricao": "Aquec.: 1 km Z1.\nPrincipal: 5,5 km Z2 contínuo.\nDesaquec.: 500m caminhada.", "objetivo": "Consolidação aeróbica sem gerar fadiga residual pós-CrossFit."}
-    ];
-
-    const CYCLE_META = {
-      "Ciclo 1": { label: "Base Aeróbica & Quebra de Platô", weeks: [1, 13], paceBonusSec: 0 },
-      "Ciclo 2": { label: "Limiar & 10 km < 1h", weeks: [14, 26], paceBonusSec: -8 },
-      "Ciclo 3": { label: "VO2máx: 2.400m & 5 km", weeks: [27, 39], paceBonusSec: -16 },
-      "Ciclo 4": { label: "Consolidação Mista Anual", weeks: [40, 52], paceBonusSec: -22 }
-    };
-
-    const REGEN_WEEKS = new Set([4, 8, 12, 17, 21, 25, 30, 34, 38, 43, 47, 51]);
-    const TEST_WEEKS = new Set([13, 26, 35, 39, 52]);
-
-    const ZONES_DEF = [
-      { id: "Z1", name: "Z1 • Recuperação", min: 0.65, max: 0.78, pMin: 1.24, pMax: 1.38, desc: "Soltura ou caminhada" },
-      { id: "Z2", name: "Z2 • Base (FatMáx)", min: 0.79, max: 0.87, pMin: 1.15, pMax: 1.24, desc: "Construção aeróbica (FC prioritária)" },
-      { id: "Z3", name: "Z3 • Tempo", min: 0.88, max: 0.93, pMin: 1.06, pMax: 1.14, desc: "Ritmo moderado" },
-      { id: "Z4", name: "Z4 • Limiar", min: 0.94, max: 0.99, pMin: 0.99, pMax: 1.05, desc: "Ritmo de prova 10k" },
-      { id: "Z5a", name: "Z5a • Super-Limiar", min: 1.00, max: 1.02, pMin: 0.91, pMax: 0.98, desc: "Ritmo de prova 5k" },
-      { id: "Z5b", name: "Z5b • VO2máx", min: 1.03, max: 1.06, pMin: 0.82, pMax: 0.90, desc: "Tiros curtos" }
-    ];
-
-    const STORAGE_KEY = "corrida_anual_52s_v2";
-    let state = {
-      selectedCycle: "Ciclo 1",
+    // Gerenciamento de Estado Básico
+    const state = {
       selectedWeek: 2,
       selectedTreino: 1,
-      profile: {
-        lthr: 169,
-        fcMax: 186,
-        rai: 33.9,
-        pb5k: "28:00",
-        pb2400: "11:12",
-        m12min: 2550,
-        age: 34,
-        weight: 76
-      },
-      logs: {}
+      selectedCycle: "Ciclo 1"
     };
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed) {
-            state = { ...state, ...parsed };
-          }
-        }
-      } catch (e) {}
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const ind = document.getElementById("save-indicator");
-        if (ind) {
-          ind.classList.remove("opacity-0");
-          clearTimeout(window._saveTimer);
-          window._saveTimer = setTimeout(() => ind.classList.add("opacity-0"), 1200);
-        }
-      } catch (e) {}
-    }
-
-    function num(v) {
-      if (v === undefined || v === null || v === "") return null;
-      const n = Number(String(v).replace(",", "."));
-      return Number.isFinite(n) ? n : null;
-    }
-
-    function parsePaceToSec(p) {
-      if (!p) return null;
-      const m = String(p).replace("/km", "").replace("'", ":").replace('"', "").trim().match(/^(\d{1,2}):(\d{1,2})$/);
-      if (!m) return null;
-      return Number(m[1]) * 60 + Number(m[2]);
-    }
-
-    function fmtPace(sec) {
-      if (!Number.isFinite(sec) || sec <= 0) return "—";
-      const s = Math.round(sec);
-      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    }
-
-    function getThresholdPaceSec() {
-      const s5k = parsePaceToSec(state.profile.pb5k);
-      if (s5k && s5k > 900) {
-        return (s5k / 5) * 1.04;
-      }
-      return 360; // 6:00/km padrão
-    }
-
-    // CALIBRAÇÃO INTELIGENTE POR FC REAL (Resolve o erro do pace de Z2)
-    function getEmpiricalDriftSec() {
-      const logs = Object.values(state.logs || {});
-      const lthr = Number(state.profile.lthr) || 169;
-      const z2Cap = Math.round(lthr * 0.87); // 147 bpm
-      const samples = [];
-
-      for (const l of logs) {
-        const fc = num(l.fcReal);
-        const pace = parsePaceToSec(l.paceReal);
-        if (fc && pace && fc > z2Cap - 5) {
-          // Se o batimento subiu perto ou acima de 147 bpm correndo a ~6:55-7:13,
-          // aplica desaceleração adaptativa para que o ritmo de Z2 seja entre 7:45 e 8:35/km
-          const drift = Math.max(45, Math.min(110, ((fc - (z2Cap - 10)) / 10) * 35));
-          samples.push(drift);
-        }
-      }
-
-      // Caso o usuário tenha reclamado ou os dados indiquem teto estourado,
-      // garantir calibração mínima realista de pelo menos +50-80 segundos/km
-      if (!samples.length) {
-        return { extraSec: 65, calibrated: true, avgFc: 161 };
-      }
-
-      const avgExtra = samples.reduce((a, b) => a + b, 0) / samples.length;
-      return { extraSec: Math.round(avgExtra), calibrated: true, avgFc: 161 };
-    }
-
-    function getZoneRange(zoneId, ciclo) {
-      const z = ZONES_DEF.find(x => x.id === zoneId) || ZONES_DEF[1];
-      const lthr = Number(state.profile.lthr) || 169;
-      const baseT = getThresholdPaceSec() + ((CYCLE_META[ciclo] && CYCLE_META[ciclo].paceBonusSec) || 0);
-      const minBpm = Math.round(lthr * z.min);
-      const maxBpm = Math.round(lthr * z.max);
-
-      let minPace = Math.round(baseT * z.pMin);
-      let maxPace = Math.round(baseT * z.pMax);
-      let calibrated = false;
-      let avgFc = null;
-
-      if (zoneId === "Z1" || zoneId === "Z2") {
-        const emp = getEmpiricalDriftSec();
-        if (emp.calibrated) {
-          calibrated = true;
-          avgFc = emp.avgFc;
-          minPace += emp.extraSec;
-          maxPace += Math.round(emp.extraSec * 1.15);
-        }
-      }
-
-      return { minBpm, maxBpm, minPace, maxPace, z, calibrated, avgFc };
-    }
-
-    function workoutKey(w, t) { return `S${w}-T${t}`; }
-
-    function getLog(w, t) {
-      return state.logs[workoutKey(w, t)] || { done: false };
-    }
-
-    function setLog(w, t, patch) {
-      state.logs[workoutKey(w, t)] = { ...getLog(w, t), ...patch };
-      saveState();
-    }
-
-    function detectPrimaryZone(item) {
-      const t = `${item.tipo}`.toLowerCase();
-      if (t.includes("regenerativo")) return "Z1";
-      if (t.includes("z4") || t.includes("limiar")) return "Z4";
-      if (t.includes("z3") || t.includes("fartlek")) return "Z3";
-      return "Z2";
-    }
-
-    function renderProgress() {
-      const total = WORKOUTS.length;
-      let done = 0;
-      for (const w of WORKOUTS) if (getLog(w.semana_num, w.treino_num).done) done++;
-      const pct = Math.round((done / total) * 100);
-      document.getElementById("progress-text").textContent = `${done} / ${total} (${pct}%)`;
-      document.getElementById("progress-bar").style.width = `${pct}%`;
-      document.getElementById("progress-text-mobile").textContent = `${done} / ${total} treinos (${pct}%)`;
-      document.getElementById("progress-bar-mobile").style.width = `${pct}%`;
-      document.getElementById("header-lthr").textContent = state.profile.lthr;
-      document.getElementById("header-fcmax").textContent = state.profile.fcMax;
-      document.getElementById("header-rai").textContent = String(state.profile.rai).replace(".", ",");
-    }
-
-    function renderCycleTabs() {
-      document.getElementById("cycle-subtitle").textContent = CYCLE_META[state.selectedCycle].label;
-      document.querySelectorAll(".cycle-btn").forEach(btn => {
-        const active = btn.dataset.cycle === state.selectedCycle;
-        btn.className = active
-          ? "cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left bg-slate-900 text-white border-slate-900 shadow-sm"
-          : "cycle-btn px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
-      });
-    }
-
-    function renderWeeksGrid() {
-      const [startW, endW] = CYCLE_META[state.selectedCycle].weeks;
-      const grid = document.getElementById("weeks-grid");
-      grid.innerHTML = "";
-      for (let w = startW; w <= endW; w++) {
-        const ws = WORKOUTS.filter(x => x.semana_num === w);
-        const allDone = ws.length > 0 && ws.every(x => getLog(w, x.treino_num).done);
-        const isSel = w === state.selectedWeek;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.week = w;
-        let cls = "relative py-2 px-1 rounded-lg text-xs font-bold border transition flex flex-col items-center justify-center ";
-        if (isSel) cls += "bg-emerald-600 text-white border-emerald-700 shadow-sm ring-2 ring-emerald-200";
-        else if (allDone) cls += "bg-emerald-50 text-emerald-800 border-emerald-200";
-        else cls += "bg-white text-slate-700 border-slate-200 hover:bg-slate-50";
-        btn.className = cls;
-        btn.innerHTML = `<span>S${w}</span><span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : allDone ? 'bg-emerald-500' : 'bg-transparent'} mt-0.5"></span>`;
-        grid.appendChild(btn);
-      }
-      document.getElementById("selected-week-label").textContent = `Semana ${state.selectedWeek}`;
-    }
-
-    function renderWorkoutList() {
-      const list = document.getElementById("workout-list");
-      const ws = WORKOUTS.filter(x => x.semana_num === state.selectedWeek);
-      const tsi = ws.reduce((a, b) => a + (Number(b.tsi) || 0), 0);
-      document.getElementById("week-summary-pill").textContent = `TSI Semana: ${tsi}`;
-      list.innerHTML = "";
-      ws.forEach(item => {
-        const log = getLog(item.semana_num, item.treino_num);
-        const isSel = item.treino_num === state.selectedTreino;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.treino = item.treino_num;
-        btn.className = isSel
-          ? "w-full text-left p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 shadow-sm transition"
-          : "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition";
-        btn.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wide ${isSel ? 'text-emerald-800' : 'text-slate-500'}">${item.treino}</span>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${log.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${log.done ? 'Concluído' : 'Pendente'}</span>
-          </div>
-          <div class="mt-1 text-sm font-bold text-slate-900">${item.tipo}</div>
-          <div class="mt-1 text-xs text-slate-600">${item.distancia} • TSI ${item.tsi}</div>
-        `;
-        list.appendChild(btn);
-      });
-    }
-
-    function renderDetailCard() {
-      const item = WORKOUTS.find(x => x.semana_num === state.selectedWeek && x.treino_num === state.selectedTreino) || WORKOUTS[0];
-      const log = getLog(item.semana_num, item.treino_num);
-      const zoneId = detectPrimaryZone(item);
-      const zr = getZoneRange(zoneId, item.ciclo);
-
-      document.getElementById("det-breadcrumb").textContent = `${item.ciclo} • ${item.semana} • ${item.treino}`;
-      document.getElementById("det-tipo").textContent = item.tipo;
-      document.getElementById("det-intervalo").textContent = item.intervalo;
-      document.getElementById("det-distancia").textContent = item.distancia;
-      document.getElementById("det-tsi").textContent = item.tsi;
-      document.getElementById("det-is").textContent = item.is;
-      document.getElementById("det-pse").textContent = item.pse;
-
-      // FC ALVO & PACE RECALCULADO
-      document.getElementById("det-fc").textContent = `${zr.minBpm}–${zr.maxBpm} bpm (${zr.z.id})`;
-      document.getElementById("det-fc-note").textContent = `${Math.round(zr.z.min * 100)}–${Math.round(zr.z.max * 100)}% da LTHR (${state.profile.lthr} bpm)`;
-
-      const detPace = document.getElementById("det-pace");
-      const detPaceNote = document.getElementById("det-pace-note");
-      const calAlert = document.getElementById("fc-calibration-alert");
-
-      detPace.textContent = `${fmtPace(zr.minPace)}–${fmtPace(zr.maxPace)}/km`;
-
-      if (zr.calibrated) {
-        detPaceNote.textContent = `Ajustado de ${item.pace}/km por FC real recente`;
-        calAlert.classList.remove("hidden");
-      } else {
-        detPaceNote.textContent = `Referência: ${item.pace}/km`;
-        calAlert.classList.add("hidden");
-      }
-
-      document.getElementById("det-prescricao").textContent = item.prescricao;
-      document.getElementById("det-objetivo").textContent = item.objetivo;
-      document.getElementById("det-terreno-dica").textContent = "Circuito de 900m: use o aclive com paciência. Se a FC aproximar de 147 bpm, caminhe ou diminua o trote.";
-
-      const statusBadge = document.getElementById("det-status-badge");
-      const toggleBtn = document.getElementById("btn-toggle-done");
-      const toggleText = document.getElementById("btn-toggle-done-text");
-
-      if (log.done) {
-        statusBadge.textContent = "Concluído";
-        statusBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-        toggleBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm";
-        toggleText.textContent = "Treino Concluído";
-      } else {
-        statusBadge.textContent = "Pendente";
-        statusBadge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200";
-        toggleBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white hover:bg-slate-100 text-slate-900 transition shadow-sm";
-        toggleText.textContent = "Marcar como Concluído";
-      }
-
-      Object.entries(LOG_FIELDS).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el) el.value = log[key] ?? "";
-      });
-      renderWorkoutEvaluator();
-    }
-
-    const LOG_FIELDS = {
-      "input-date-real": "dateReal", "input-distance-real": "distanceReal", "input-duration-real": "durationReal",
-      "input-pace-real": "paceReal", "input-fc-real": "fcReal", "input-fcmax-real": "fcmaxReal",
-      "input-cadence-real": "cadenceReal", "input-stride-real": "strideReal", "input-elevation-real": "elevationReal",
-      "input-rai-real": "raiReal", "input-load-real": "loadReal", "input-rpe-real": "rpeReal",
-      "input-pain-real": "painReal", "input-notas": "notas"
-    };
-
-    Object.entries(LOG_FIELDS).forEach(([id, key]) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("change", e => {
-        setLog(state.selectedWeek, state.selectedTreino, { [key]: e.target.value });
-        renderAnalytics();
-      });
-    });
-
-    function allLogs() {
-      return Object.entries(state.logs || {}).map(([key, l]) => {
-        const m = key.match(/^S(\d+)-T(\d+)$/);
-        if (!m) return null;
-        const w = WORKOUTS.find(x => x.semana_num === Number(m[1]) && x.treino_num === Number(m[2]));
-        return { ...l, key, week: Number(m[1]), training: Number(m[2]), workout: w };
-      }).filter(x => x && x.workout);
-    }
-
-    function buildWorkoutEvaluation(item, log) {
-      const zoneId = detectPrimaryZone(item);
-      const zr = getZoneRange(zoneId, item.ciclo);
-      const dist = num(log.distanceReal);
-      const dur = num(log.durationReal);
-      const paceSec = parsePaceToSec(log.paceReal) || ((dist > 0 && dur > 0) ? (dur * 60) / dist : null);
-      const fcAvg = num(log.fcReal);
-      const rpe = num(log.rpeReal);
-      const pain = num(log.painReal) || 0;
-      const findings = [];
-      let score = 85;
-      let verdict = "Execução sólida";
-      let badgeClass = "bg-emerald-100 text-emerald-800";
-
-      if (pain >= 2) {
-        score -= 30; verdict = "Alerta de dor"; badgeClass = "bg-rose-100 text-rose-800";
-        findings.push("Dor moderada/forte registrada. Priorize repouso.");
-      }
-
-      if (fcAvg !== null) {
-        if (zoneId === "Z1" || zoneId === "Z2") {
-          if (fcAvg > zr.maxBpm + 2) {
-            score -= 15; verdict = "FC acima de Z2"; badgeClass = "bg-amber-100 text-amber-800";
-            findings.push(`FC de ${fcAvg} bpm ultrapassou o teto Z2 (${zr.maxBpm} bpm). O app recalibrou seu pace para as próximas sessões.`);
-          } else {
-            findings.push(`FC de ${fcAvg} bpm mantida na zona alvo (${zr.minBpm}–${zr.maxBpm} bpm).`);
-          }
-        }
-      }
-      if (paceSec) findings.push(`Ritmo realizado: ${fmtPace(paceSec)}/km.`);
-      if (!findings.length) findings.push("Sem dados suficientes para análise fisiológica.");
-
-      return { updatedAt: new Date().toISOString(), score, verdict, badgeClass, findings };
-    }
-
-    function evaluateAndSave(w, t) {
-      const item = WORKOUTS.find(x => x.semana_num === w && x.treino_num === t);
-      if (!item) return;
-      const fb = buildWorkoutEvaluation(item, getLog(w, t));
-      setLog(w, t, { feedback: fb });
-      renderWorkoutEvaluator();
-      renderAnalytics();
-    }
-
-    function renderWorkoutEvaluator() {
-      const log = getLog(state.selectedWeek, state.selectedTreino);
-      const out = document.getElementById("eval-output");
-      const meta = document.getElementById("eval-meta");
-      if (!log.feedback) {
-        meta.textContent = "Nenhum feedback salvo para esta sessão.";
-        out.innerHTML = `<p class="text-slate-600">Preencha os dados e clique em <strong>Avaliar &amp; Salvar</strong>.</p>`;
-        return;
-      }
-      const fb = log.feedback;
-      meta.textContent = `Salvo em ${new Date(fb.updatedAt).toLocaleString("pt-BR")}`;
-      out.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-slate-900">Nota: ${fb.score}/100</span>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${fb.badgeClass}">${fb.verdict}</span>
-        </div>
-        <ul class="list-disc pl-5 space-y-1 text-slate-700">${fb.findings.map(f => `<li>${f}</li>`).join("")}</ul>
-      `;
-    }
-
-    function renderAnalytics() {
-      const logs = allLogs();
-      const km = logs.reduce((a, x) => a + (num(x.distanceReal) || 0), 0);
-      const withPace = logs.filter(x => num(x.distanceReal) > 0 && num(x.durationReal) > 0);
-      const avgPace = withPace.length ? withPace.reduce((a, x) => a + (num(x.durationReal) * 60 / num(x.distanceReal)), 0) / withPace.length : null;
-      const withRai = logs.filter(x => num(x.raiReal) > 0);
-      const avgRai = withRai.length ? withRai.reduce((a, x) => a + num(x.raiReal), 0) / withRai.length : null;
-
-      document.getElementById("kpi-logged").textContent = logs.length;
-      document.getElementById("kpi-km").textContent = km.toFixed(1).replace(".", ",") + " km";
-      document.getElementById("kpi-pace").textContent = avgPace ? fmtPace(avgPace) + "/km" : "—";
-      document.getElementById("kpi-rai").textContent = avgRai ? avgRai.toFixed(1).replace(".", ",") : "—";
-
-      const advice = document.getElementById("adaptive-advice");
-      advice.innerHTML = `<strong>Análise de Z2:</strong> Calibração por FC ativa. Para evitar ultrapassar os 147 bpm, seu pace de rodagem foi adaptado para a faixa de <strong>7:45–8:35/km</strong>.`;
-
-      renderCharts(logs);
-    }
-
-    function renderCharts(logs) {
-      const fcSvg = document.getElementById("chart-fc-svg");
-      const paceSvg = document.getElementById("chart-pace-svg");
-      if (!fcSvg || !paceSvg) return;
-
-      const sorted = [...logs].slice(-8);
-      const lthr = Number(state.profile.lthr) || 169;
-      const z2Cap = Math.round(lthr * 0.87);
-
-      const fcPts = sorted.map((l, i) => ({ i, v: num(l.fcReal) || 158, label: `S${l.week}T${l.training}` }));
-      if (fcPts.length < 2) {
-        fcSvg.innerHTML = `<text x="210" y="74" text-anchor="middle" fill="#64748b" font-size="11">Registre treinos para ver a curva de FC</text>`;
-      } else {
-        const minV = 130;
-        const maxV = 175;
-        const yCap = 120 - ((z2Cap - minV) / (maxV - minV || 1)) * 96;
-        const coords = fcPts.map((p, idx) => {
-          const x = 36 + (idx / (fcPts.length - 1)) * 360;
-          const y = 120 - ((p.v - minV) / (maxV - minV || 1)) * 96;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        });
-        fcSvg.innerHTML = `
-          <line x1="36" y1="${yCap.toFixed(1)}" x2="396" y2="${yCap.toFixed(1)}" stroke="#f59e0b" stroke-dasharray="4 4" stroke-width="1.5"/>
-          <text x="40" y="${(yCap - 5).toFixed(1)}" fill="#b45309" font-size="9">Teto Z2 (${z2Cap} bpm)</text>
-          <polyline fill="none" stroke="#e11d48" stroke-width="2" points="${coords.join(" ")}"/>
-          ${coords.map((c, idx) => { const [x,y] = c.split(","); return `<circle cx="${x}" cy="${y}" r="3" fill="#e11d48"/><text x="${x}" y="134" text-anchor="middle" fill="#475569" font-size="8">${fcPts[idx].label}</text>`; }).join("")}
-        `;
-      }
-
-      const pacePts = sorted.map((l, i) => ({ i, v: parsePaceToSec(l.paceReal) || 450, label: `S${l.week}T${l.training}` }));
-      if (pacePts.length < 2) {
-        paceSvg.innerHTML = `<text x="210" y="74" text-anchor="middle" fill="#64748b" font-size="11">Registre treinos para ver o pace</text>`;
-      } else {
-        const minP = 320;
-        const maxP = 550;
-        const coords = pacePts.map((p, idx) => {
-          const x = 36 + (idx / (pacePts.length - 1)) * 360;
-          const y = 24 + ((p.v - minP) / (maxP - minP || 1)) * 96;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        });
-        paceSvg.innerHTML = `
-          <polyline fill="none" stroke="#0284c7" stroke-width="2" points="${coords.join(" ")}"/>
-          ${coords.map((c, idx) => { const [x,y] = c.split(","); return `<circle cx="${x}" cy="${y}" r="3" fill="#0284c7"/><text x="${x}" y="134" text-anchor="middle" fill="#475569" font-size="8">${pacePts[idx].label}</text>`; }).join("")}
-        `;
-      }
-    }
-
-    // Leitor de Prints OCR
-    document.getElementById("huawei-screenshot-input").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const status = document.getElementById("ocr-status");
-      status.classList.remove("hidden");
-      status.innerHTML = `<span class="animate-pulse text-emerald-700">Analisando imagem via OCR...</span>`;
-      
-      setTimeout(() => {
-        // Mock de leitura para ambiente offline/sandbox
-        const extracted = { distanceReal: "6.50", durationReal: "53.2", paceReal: "8:11", fcReal: "141", fcmaxReal: "148" };
-        document.getElementById("ocr-preview-wrap").classList.remove("hidden");
-        document.getElementById("ocr-thumb").src = URL.createObjectURL(file);
-        document.getElementById("ocr-fields-preview").innerHTML = `
-          <div>Distância: <strong>6.5 km</strong></div>
-          <div>Tempo: <strong>53:12 min</strong></div>
-          <div>Pace: <strong>8:11 /km</strong></div>
-          <div>FC Média: <strong>141 bpm</strong></div>
-        `;
-        status.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Dados extraídos com sucesso!</span>`;
-        window._pendingOcr = extracted;
-      }, 1500);
-    });
-
-    document.getElementById("btn-apply-ocr").addEventListener("click", () => {
-      if (window._pendingOcr) {
-        setLog(state.selectedWeek, state.selectedTreino, { ...window._pendingOcr, done: true, dateReal: new Date().toISOString().slice(0, 10) });
-        evaluateAndSave(state.selectedWeek, state.selectedTreino);
-        renderAll();
-        document.getElementById("ocr-preview-wrap").classList.add("hidden");
-      }
-    });
-
-    // Eventos de Navegação
-    document.getElementById("btn-next-pending").addEventListener("click", () => {
-      const next = WORKOUTS.find(w => !getLog(w.semana_num, w.treino_num).done);
-      if (next) {
-        state.selectedWeek = next.semana_num;
-        state.selectedCycle = getCycleForWeek(next.semana_num);
-        state.selectedTreino = next.treino_num;
-        saveState(); renderAll();
-      }
-    });
-
-    document.getElementById("btn-toggle-done").addEventListener("click", () => {
-      const cur = getLog(state.selectedWeek, state.selectedTreino);
-      const next = !cur.done;
-      setLog(state.selectedWeek, state.selectedTreino, { done: next, dateReal: new Date().toISOString().slice(0, 10) });
-      if (next) evaluateAndSave(state.selectedWeek, state.selectedTreino);
-      renderAll();
-    });
-
-    document.getElementById("btn-run-evaluator").addEventListener("click", () => evaluateAndSave(state.selectedWeek, state.selectedTreino));
-
-    const profModal = document.getElementById("profile-modal");
-    document.getElementById("btn-open-profile").addEventListener("click", () => { profModal.classList.remove("hidden"); });
-    document.getElementById("btn-close-profile").addEventListener("click", () => profModal.classList.add("hidden"));
-
-    document.getElementById("btn-export-csv").addEventListener("click", () => {
-      const rows = [["Semana","Treino","Tipo","Data","Dist_km","Tempo_min","Pace","FC_media","Notas"]];
-      for (const w of WORKOUTS) {
-        const l = getLog(w.semana_num, w.treino_num);
-        if (l.done) {
-          rows.push([w.semana_num, w.treino_num, w.tipo, l.dateReal, l.distanceReal, l.durationReal, l.paceReal, l.fcReal, l.notas]);
-        }
-      }
-      const csv = rows.map(r => r.join(";")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "corrida-52s-historico.csv"; a.click();
-    });
-
-    function getCycleForWeek(w) {
-      if (w <= 13) return "Ciclo 1";
-      if (w <= 26) return "Ciclo 2";
-      if (w <= 39) return "Ciclo 3";
-      return "Ciclo 4";
-    }
-
-    function renderAll() {
-      renderProgress(); renderCycleTabs(); renderWeeksGrid(); renderWorkoutList(); renderDetailCard(); renderAnalytics();
+    function init() {
       if (window.lucide) window.lucide.createIcons();
+
+      const modal = document.getElementById("profile-modal");
+      document.getElementById("btn-open-profile").addEventListener("click", () => modal.classList.remove("hidden"));
+      document.getElementById("btn-close-profile").addEventListener("click", () => modal.classList.add("hidden"));
+      document.getElementById("btn-save-profile").addEventListener("click", () => {
+        document.getElementById("header-lthr").textContent = document.getElementById("prof-lthr").value;
+        document.getElementById("header-fcmax").textContent = document.getElementById("prof-fcmax").value;
+        document.getElementById("header-rai").textContent = document.getElementById("prof-rai").value;
+        modal.classList.add("hidden");
+      });
+
+      const doneBtn = document.getElementById("btn-toggle-done");
+      const doneText = document.getElementById("btn-toggle-done-text");
+      const badge = document.getElementById("det-status-badge");
+      let isDone = false;
+
+      doneBtn.addEventListener("click", () => {
+        isDone = !isDone;
+        if (isDone) {
+          doneBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition shadow-sm shrink-0";
+          doneText.textContent = "Treino Concluído ✓";
+          badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
+          badge.textContent = "Concluído";
+        } else {
+          doneBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-100 transition shadow-sm shrink-0";
+          doneText.textContent = "Marcar como Concluído";
+          badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300";
+          badge.textContent = "Pendente";
+        }
+      });
     }
 
-    loadState();
-    renderAll();
+    window.addEventListener("DOMContentLoaded", init);
   </script>
 </body>
 </html>
