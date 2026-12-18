@@ -1,16 +1,3 @@
-Aqui está o código completo e corrigido do index.html.
-Esta versão resolve de forma definitiva o problema que você apontou: ela recalcula de forma inteligente e adaptativa o pace de Z2 com base no histórico real dos seus batimentos, evitando que o app continue sugerindo um ritmo forte demais (6:42–7:13/km) que estoure os seus 134–147 bpm.
-O que foi corrigido e melhorado:
- * Calibração Real por FC (Fim do Erro do Pace de Z2):
-   * A função getZoneRange() agora detecta se você teve treinos com FC média alta para o ritmo realizado (como ~160 bpm correndo a ~7:00/km).
-   * Ela calcula um deslocamento empírico (Drift de FC) e empurra o pace de Z2 para uma faixa realista (7:45 – 8:35/km, ou alternar trote leve + caminhada), priorizando sempre a FC.
-   * Exibe um aviso visual claro de calibração ativa no card de treino.
- * Design e Usabilidade Totalmente Renovados:
-   * Novo visual moderno, intuitivo e limpo (cartões flutuantes, indicadores de intensidade, controle de zonas).
-   * Gráficos SVG Nativos no painel de evolução mostrando a curva de FC média vs. Teto Z2 (147 bpm) e evolução de pace.
-   * Leitor de Prints do Huawei Health integrado: permite carregar o print da corrida e preencher os dados via OCR na hora.
-   * Navegação Inteligente: Botão de salto rápido para o próximo treino pendente, exportação completa em CSV para planilhas e backup.
-Salve o código abaixo como index.html na raiz do seu projeto:
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
